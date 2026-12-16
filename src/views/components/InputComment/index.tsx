@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import {
+    ArrowDown,
+    ArrowUp,
+    Bookmark,
+    CircleArrowUp,
+    Hash,
+    Pencil,
+    Reply,
+    Trash2,
+} from 'lucide-react';
 
 import { Comment } from '../../../data/stores/useCommentsStore';
 
@@ -101,12 +111,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             aria-label="Permalink"
                             className="rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
                         >
-                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="4" y1="9" x2="20" y2="9" />
-                                <line x1="4" y1="15" x2="20" y2="15" />
-                                <line x1="10" y1="3" x2="8" y2="21" />
-                                <line x1="16" y1="3" x2="14" y2="21" />
-                            </svg>
+                            <Hash className="h-4 w-4" strokeWidth={1.8} />
                         </a>
 
                         <button
@@ -114,13 +119,15 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
                             aria-label="Bookmark"
                             onClick={() => setIsBookmarked((prev) => !prev)}
-                            className={`rounded p-1 transition hover:bg-slate-200/70 ${
+                            className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 ${
                                 isBookmarked ? 'text-indigo-600' : 'hover:text-slate-700'
                             }`}
                         >
-                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill={isBookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                            </svg>
+                            <Bookmark
+                                className="h-4 w-4"
+                                strokeWidth={1.8}
+                                fill={isBookmarked ? 'currentColor' : 'none'}
+                            />
                         </button>
 
                         <button
@@ -128,16 +135,13 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             title="Reply"
                             aria-label="Reply"
                             onClick={() => setIsReplying((prev) => !prev)}
-                            className={`rounded p-1 transition hover:bg-slate-200/70 ${
+                            className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 ${
                                 isReplying
                                     ? 'bg-slate-200 text-slate-900'
                                     : 'hover:text-slate-700'
                             }`}
                         >
-                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="9 14 4 9 9 4" />
-                                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-                            </svg>
+                            <Reply className="h-4 w-4" strokeWidth={1.8} />
                         </button>
 
                         <button
@@ -145,20 +149,12 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             title={isCollapsed ? 'Expand thread' : 'Collapse thread'}
                             aria-label={isCollapsed ? 'Expand thread' : 'Collapse thread'}
                             onClick={() => setIsCollapsed((prev) => !prev)}
-                            className="rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
+                            className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
                         >
-                            <svg
+                            <CircleArrowUp
                                 className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-180' : ''}`}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <circle cx="12" cy="12" r="9" />
-                                <polyline points="16 13 12 9 8 13" />
-                            </svg>
+                                strokeWidth={1.8}
+                            />
                         </button>
 
                         <button
@@ -169,12 +165,9 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                 setValue(comment.title);
                                 setIsEditMode((prev) => !prev);
                             }}
-                            className="rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
+                            className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
                         >
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                            </svg>
+                            <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
                         </button>
 
                         <button
@@ -186,15 +179,9 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                     onRemoved(comment.id);
                                 }
                             }}
-                            className="rounded p-1 transition hover:bg-rose-100 hover:text-rose-600"
+                            className="cursor-pointer rounded p-1 transition hover:bg-rose-100 hover:text-rose-600"
                         >
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                <path d="M10 11v6" />
-                                <path d="M14 11v6" />
-                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                            </svg>
+                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                         </button>
                     </div>
                 </div>
@@ -204,12 +191,9 @@ export const InputComment: React.FC<InputCommentProps> = ({
                         type="button"
                         aria-label="Upvote"
                         onClick={() => onVote(comment.id, 1)}
-                        className="rounded p-1 transition hover:bg-slate-200/70 hover:text-emerald-600"
+                        className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-emerald-600"
                     >
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="12" y1="19" x2="12" y2="5" />
-                            <polyline points="5 12 12 5 19 12" />
-                        </svg>
+                        <ArrowUp className="h-4 w-4" strokeWidth={2} />
                     </button>
                     <span className="min-w-[1.25rem] text-center text-sm font-semibold text-slate-700">
                         {comment.votes}
@@ -218,12 +202,9 @@ export const InputComment: React.FC<InputCommentProps> = ({
                         type="button"
                         aria-label="Downvote"
                         onClick={() => onVote(comment.id, -1)}
-                        className="rounded p-1 transition hover:bg-slate-200/70 hover:text-rose-600"
+                        className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-rose-600"
                     >
-                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19" />
-                            <polyline points="19 12 12 19 5 12" />
-                        </svg>
+                        <ArrowDown className="h-4 w-4" strokeWidth={2} />
                     </button>
                 </div>
             </div>
@@ -248,7 +229,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                             setValue(comment.title);
                                             setIsEditMode(false);
                                         }}
-                                        className="rounded px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
+                                        className="cursor-pointer rounded px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
                                     >
                                         Cancel
                                     </button>
@@ -259,7 +240,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                             onEdited(comment.id, value);
                                             setIsEditMode(false);
                                         }}
-                                        className="rounded bg-slate-800 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700"
+                                        className="cursor-pointer rounded bg-slate-800 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700"
                                     >
                                         Save
                                     </button>
@@ -324,7 +305,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                                     setReplyAuthor('');
                                                     setIsReplying(false);
                                                 }}
-                                                className="rounded px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
+                                                className="cursor-pointer rounded px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
                                             >
                                                 Cancel
                                             </button>
@@ -332,7 +313,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                                 type="button"
                                                 onClick={submitReply}
                                                 disabled={!replyText.trim()}
-                                                className="rounded bg-slate-800 px-3.5 py-1 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                                className="cursor-pointer rounded bg-slate-800 px-3.5 py-1 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                                             >
                                                 Reply
                                             </button>

@@ -58,7 +58,7 @@ export const InputPlus: React.FC<InputPlusProps> = ({
                     onClick={addComment}
                     disabled={!inputValue.trim()}
                     aria-label={submitLabel}
-                    className="rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {submitLabel}
                 </button>
