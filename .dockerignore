@@ -1,0 +1,11 @@
+node_modules
+dist
+.turbo
+client/node_modules
+client/dist
+server/node_modules
+server/dist
+.git
+.env
+*.log
+    
