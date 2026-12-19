@@ -1,22 +1,24 @@
 import { Controller, Get, Module } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
 
 import { DatabaseModule } from './database/database.module';
 import { DatabaseService } from './database/database.service';
 import { CommentsModule } from './comments/comments.module';
+import { VehiclesModule } from './vehicles/vehicles.module';
 
 @Controller('health')
 class HealthController {
-    constructor(private readonly db: DatabaseService) {}
+    constructor(private readonly database: DatabaseService) {}
 
     @Get()
     async check(): Promise<{ status: string }> {
-        await this.db.query('SELECT 1');
+        await this.database.db.execute(sql`SELECT 1`);
         return { status: 'ok' };
     }
 }
 
 @Module({
-    imports: [DatabaseModule, CommentsModule],
+    imports: [DatabaseModule, CommentsModule, VehiclesModule],
     controllers: [HealthController],
 })
 export class AppModule {}

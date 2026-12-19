@@ -3,8 +3,10 @@ import {
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { DatabaseService } from '../database/database.service';
+import { CommentEntityType, CommentRow, comments } from '../database/schema';
 import {
     CommentNode,
     CreateCommentDto,
@@ -12,19 +14,16 @@ import {
     VoteCommentDto,
 } from './comments.types';
 
-interface CommentRow {
-    id: string;
-    parent_id: string | null;
-    author: string;
-    email: string;
-    home_page: string | null;
-    title: string;
-    votes: number;
-    created_at: Date;
-}
-
 const ALPHANUMERIC_LATIN = /^[A-Za-z0-9]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VALID_ENTITY_TYPES: readonly CommentEntityType[] = [
+    'global',
+    'make',
+    'model',
+    'generation',
+];
 
 const isValidHttpUrl = (raw: string): boolean => {
     try {
@@ -37,25 +36,50 @@ const isValidHttpUrl = (raw: string): boolean => {
 
 const toNode = (row: CommentRow): CommentNode => ({
     id: row.id,
+    entityType: row.entityType,
+    entityId: row.entityId ?? undefined,
     author: row.author,
     email: row.email,
-    homePage: row.home_page ?? undefined,
+    homePage: row.homePage ?? undefined,
     title: row.title,
-    createdAt: new Date(row.created_at).getTime(),
+    createdAt: row.createdAt.getTime(),
     votes: row.votes,
     replies: [],
 });
 
 @Injectable()
 export class CommentsService {
-    constructor(private readonly db: DatabaseService) {}
+    constructor(private readonly database: DatabaseService) {}
 
-    async findAll(): Promise<CommentNode[]> {
-        const { rows } = await this.db.query<CommentRow>(
-            `SELECT id, parent_id, author, email, home_page, title, votes, created_at
-             FROM comments
-             ORDER BY created_at ASC`
-        );
+    async findAll(filter?: {
+        entityType?: CommentEntityType;
+        entityId?: string;
+    }): Promise<CommentNode[]> {
+        const entityType: CommentEntityType = filter?.entityType ?? 'global';
+        if (!VALID_ENTITY_TYPES.includes(entityType)) {
+            throw new BadRequestException('Invalid entityType.');
+        }
+
+        const entityId = filter?.entityId?.trim() || null;
+        if (entityId && !UUID_REGEX.test(entityId)) {
+            throw new BadRequestException('Invalid entityId format.');
+        }
+
+        const condition = entityId
+            ? and(
+                  eq(comments.entityType, entityType),
+                  eq(comments.entityId, entityId)
+              )
+            : and(
+                  eq(comments.entityType, entityType),
+                  isNull(comments.entityId)
+              );
+
+        const rows = await this.database.db
+            .select()
+            .from(comments)
+            .where(condition)
+            .orderBy(asc(comments.createdAt));
 
         const nodeMap = new Map<string, CommentNode>();
         const roots: CommentNode[] = [];
@@ -66,8 +90,8 @@ export class CommentsService {
 
         for (const row of rows) {
             const node = nodeMap.get(row.id)!;
-            if (row.parent_id && nodeMap.has(row.parent_id)) {
-                nodeMap.get(row.parent_id)!.replies.push(node);
+            if (row.parentId && nodeMap.has(row.parentId)) {
+                nodeMap.get(row.parentId)!.replies.push(node);
             } else {
                 roots.push(node);
             }
@@ -82,6 +106,9 @@ export class CommentsService {
         const title = dto.title?.trim() ?? '';
         const homePage = dto.homePage?.trim() || null;
         const parentId = dto.parentId?.trim() || null;
+
+        let entityType: CommentEntityType = dto.entityType ?? 'global';
+        let entityId: string | null = dto.entityId?.trim() || null;
 
         if (!author || !ALPHANUMERIC_LATIN.test(author)) {
             throw new BadRequestException(
@@ -101,23 +128,50 @@ export class CommentsService {
         }
 
         if (parentId) {
-            const parentCheck = await this.db.query<{ id: string }>(
-                'SELECT id FROM comments WHERE id = $1',
-                [parentId]
-            );
-            if (parentCheck.rowCount === 0) {
+            const [parent] = await this.database.db
+                .select({
+                    id: comments.id,
+                    entityType: comments.entityType,
+                    entityId: comments.entityId,
+                })
+                .from(comments)
+                .where(eq(comments.id, parentId))
+                .limit(1);
+
+            if (!parent) {
                 throw new NotFoundException('Parent comment not found.');
+            }
+
+            entityType = parent.entityType;
+            entityId = parent.entityId;
+        } else {
+            if (!VALID_ENTITY_TYPES.includes(entityType)) {
+                throw new BadRequestException('Invalid entityType.');
+            }
+            if (entityType !== 'global' && (!entityId || !UUID_REGEX.test(entityId))) {
+                throw new BadRequestException(
+                    'A valid entityId UUID is required for non-global comments.'
+                );
+            }
+            if (entityType === 'global') {
+                entityId = null;
             }
         }
 
-        const { rows } = await this.db.query<CommentRow>(
-            `INSERT INTO comments (parent_id, author, email, home_page, title)
-             VALUES ($1, $2, $3, $4, $5)
-             RETURNING id, parent_id, author, email, home_page, title, votes, created_at`,
-            [parentId, author, email, homePage, title]
-        );
+        const [created] = await this.database.db
+            .insert(comments)
+            .values({
+                entityType,
+                entityId,
+                parentId,
+                author,
+                email,
+                homePage,
+                title,
+            })
+            .returning();
 
-        return toNode(rows[0]);
+        return toNode(created);
     }
 
     async update(id: string, dto: UpdateCommentDto): Promise<CommentNode> {
@@ -126,28 +180,26 @@ export class CommentsService {
             throw new BadRequestException('Text is required.');
         }
 
-        const { rows, rowCount } = await this.db.query<CommentRow>(
-            `UPDATE comments
-             SET title = $1
-             WHERE id = $2
-             RETURNING id, parent_id, author, email, home_page, title, votes, created_at`,
-            [title, id]
-        );
+        const [updated] = await this.database.db
+            .update(comments)
+            .set({ title })
+            .where(eq(comments.id, id))
+            .returning();
 
-        if (rowCount === 0) {
+        if (!updated) {
             throw new NotFoundException('Comment not found.');
         }
 
-        return toNode(rows[0]);
+        return toNode(updated);
     }
 
     async remove(id: string): Promise<{ deleted: true }> {
-        const { rowCount } = await this.db.query(
-            'DELETE FROM comments WHERE id = $1',
-            [id]
-        );
+        const [deleted] = await this.database.db
+            .delete(comments)
+            .where(eq(comments.id, id))
+            .returning({ id: comments.id });
 
-        if (rowCount === 0) {
+        if (!deleted) {
             throw new NotFoundException('Comment not found.');
         }
 
@@ -159,18 +211,16 @@ export class CommentsService {
             throw new BadRequestException('Vote delta must be 1 or -1.');
         }
 
-        const { rows, rowCount } = await this.db.query<CommentRow>(
-            `UPDATE comments
-             SET votes = votes + $1
-             WHERE id = $2
-             RETURNING id, parent_id, author, email, home_page, title, votes, created_at`,
-            [dto.delta, id]
-        );
+        const [updated] = await this.database.db
+            .update(comments)
+            .set({ votes: sql`${comments.votes} + ${dto.delta}` })
+            .where(eq(comments.id, id))
+            .returning();
 
-        if (rowCount === 0) {
+        if (!updated) {
             throw new NotFoundException('Comment not found.');
         }
 
-        return toNode(rows[0]);
+        return toNode(updated);
     }
 }
