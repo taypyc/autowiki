@@ -43,7 +43,7 @@ npm run dev
 If your Postgres credentials differ from `.env.example`, set `DATABASE_URL` before running the server:
 
 ```bash
-export DATABASE_URL="postgresql://comments_user:comments_pass@localhost:5432/comments_db"
+export DATABASE_URL="postgresql://autowiki_user:autowiki_pass@localhost:5432/autowiki_db"
 ```
 
 ## Seed vehicles from Wikidata
