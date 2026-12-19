@@ -12,7 +12,7 @@ async function bootstrap() {
 
     const port = Number(process.env.PORT || 4000);
     await app.listen(port, '0.0.0.0');
-    console.log(`Comments API listening on port ${port}`);
+    console.log(`AutoWiki API listening on port ${port}`);
 }
 
 bootstrap();
