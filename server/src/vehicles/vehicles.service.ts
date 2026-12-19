@@ -12,7 +12,6 @@ import {
 import { CURATED_OPEN_VEHICLES } from './curated-seed.data';
 import {
     MakeSummary,
-    VehicleCard,
     VehicleDetail,
     VehiclesListResponse,
     WikiStats,
@@ -271,10 +270,8 @@ export class VehiclesService implements OnModuleInit {
                 .orderBy(asc(generations.bodyStyle)),
         ]);
 
-        const items: VehicleCard[] = rows;
-
         return {
-            items,
+            items: rows,
             total: countRow.count,
             facets: {
                 fuelTypes: fuelRows

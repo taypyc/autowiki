@@ -12,13 +12,13 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Comment, CreateCommentPayload } from '../../../data/stores/useCommentsStore';
+import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
 import {
     CommentFormErrors,
     generateCaptchaCode,
     renderCaptchaDataUrl,
     validateCommentForm,
-} from '../../../data/validation';
+} from '@/data/validation';
 
 interface InputCommentProps {
     comment: Comment;

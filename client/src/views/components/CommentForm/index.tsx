@@ -1,13 +1,13 @@
 import React, { useState, useId, useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 
-import { CreateCommentPayload } from '../../../data/stores/useCommentsStore';
+import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
 import {
     CommentFormErrors,
     generateCaptchaCode,
     renderCaptchaDataUrl,
     validateCommentForm,
-} from '../../../data/validation';
+} from '@/data/validation';
 
 interface CommentFormProps {
     onSubmit: (payload: Omit<CreateCommentPayload, 'parentId'>) => void;

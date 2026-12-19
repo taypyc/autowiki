@@ -2,14 +2,8 @@ import React, { useEffect } from 'react';
 import { MessageSquare, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { useVehiclesStore } from '../../data/stores/useVehiclesStore';
-
-const formatYears = (start: number | null, end: number | null): string => {
-    if (!start && !end) return '—';
-    if (start && !end) return `${start}–present`;
-    if (!start && end) return `–${end}`;
-    return `${start}–${end}`;
-};
+import { formatYears } from '@/data/helpers';
+import { useVehiclesStore } from '@/data/stores/useVehiclesStore';
 
 const fuelBadgeClass = (fuel: string | null): string => {
     switch (fuel?.toLowerCase()) {
@@ -77,16 +71,15 @@ export const WikiCatalog: React.FC = () => {
     };
 
     return (
-        <main className="mx-auto max-w-8xl px-4 py-6">
-            <title>AutoWiki — Open Automotive Encyclopedia</title>
+        <main className="mx-auto max-w-7xl px-4 py-6">
+            <title>AutoWiki</title>
             <div className="mb-6 flex flex-col gap-3 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 className="font-serif text-2xl font-bold text-stone-900">
-                        Vehicle Directory
+                        Vehicles
                     </h1>
                     <p className="mt-1 text-sm text-stone-500">
-                        Open-data automotive index with technical specifications
-                        and per-model owner discussions.
+                        Car catalog with specs and comments.
                     </p>
                 </div>
 
@@ -249,7 +242,7 @@ export const WikiCatalog: React.FC = () => {
                                 type="text"
                                 value={filters.q}
                                 onChange={(e) => setFilter('q', e.target.value)}
-                                placeholder="Search make, model, generation, or Wikidata QID..."
+                                placeholder="Search by make, model, or QID..."
                                 className="w-full rounded-md border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
                             />
                         </div>
@@ -289,7 +282,7 @@ export const WikiCatalog: React.FC = () => {
                         </p>
                     ) : !vehicles.length ? (
                         <div className="rounded-md border border-stone-200 bg-white py-12 text-center text-sm text-stone-500">
-                            No entries match the current filters.
+                            Nothing found.
                         </div>
                     ) : (
                         <div className="divide-y divide-stone-200 overflow-hidden rounded-md border border-stone-200 bg-white">
@@ -322,7 +315,7 @@ export const WikiCatalog: React.FC = () => {
                                                 {vehicle.makeName}{' '}
                                                 {vehicle.modelName}{' '}
                                                 <span className="font-sans text-sm font-normal text-stone-500">
-                                                    — {vehicle.name}
+                                                    - {vehicle.name}
                                                 </span>
                                             </h3>
                                             <span className="text-xs font-medium text-stone-500">

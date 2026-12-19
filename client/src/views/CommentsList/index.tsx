@@ -4,9 +4,9 @@ import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
 import {
     CommentEntityType,
     useCommentsStore,
-} from '../../data/stores/useCommentsStore';
-import { CommentForm } from '../components/CommentForm';
-import { InputComment } from '../components/InputComment';
+} from '@/data/stores/useCommentsStore';
+import { CommentForm } from '@/views/components/CommentForm';
+import { InputComment } from '@/views/components/InputComment';
 
 type SortField = 'author' | 'email' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
@@ -20,7 +20,7 @@ interface CommentsListProps {
 export const CommentsList: React.FC<CommentsListProps> = ({
     entityType = 'global',
     entityId = null,
-    heading = 'Community Comments & Owner Notes',
+    heading = 'Comments',
 }) => {
     const [
         comments,
@@ -124,8 +124,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                     </p>
                 ) : !sortedComments.length ? (
                     <p className="rounded-md border border-dashed border-stone-300 bg-white py-8 text-center text-sm text-stone-400">
-                        No comments on this vehicle yet. Share ownership tips,
-                        reliability notes, or corrections above.
+                        No comments yet.
                     </p>
                 ) : (
                     <div className="overflow-x-auto rounded-md border border-stone-200 bg-white">

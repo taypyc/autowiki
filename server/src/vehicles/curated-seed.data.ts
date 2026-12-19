@@ -349,7 +349,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 168,
             co2Gkm: 0,
             summary:
-                'First production model on the Hyundai-Kia E-GMP architecture, featuring 800V ultra-fast DC charging (10–80% in ~18 minutes), Vehicle-to-Load (V2L) power export, and a 3,000 mm flat-floor wheelbase.',
+                'First production model on the Hyundai-Kia E-GMP architecture, with 800V DC fast charging (10-80% in ~18 min), V2L power export, and a 3,000 mm flat-floor wheelbase.',
             specs: {
                 engine: 'Single Rear / Dual Motor Permanent Magnet',
                 horsepower: 225,
@@ -458,7 +458,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 358,
             co2Gkm: 279,
             summary:
-                'Evolution of Ford’s rear-wheel-drive pony car retaining the naturally aspirated 5.0L Coyote V8 with dual throttle bodies alongside an updated 2.3L EcoBoost and an electronic drift brake.',
+                'Evolution of the rear-wheel-drive pony car keeping the naturally aspirated 5.0L Coyote V8 with dual throttle bodies alongside an updated 2.3L EcoBoost and an electronic drift brake.',
             specs: {
                 engine: '5.0L Coyote Gen-4 Naturally Aspirated V8',
                 displacementCc: 5038,

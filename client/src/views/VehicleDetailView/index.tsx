@@ -2,8 +2,12 @@ import React, { useEffect } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
-import { useVehiclesStore } from '../../data/stores/useVehiclesStore';
-import { CommentsList } from '../CommentsList';
+import { formatYears } from '@/data/helpers';
+import {
+    useVehiclesStore,
+    VehicleDetail,
+} from '@/data/stores/useVehiclesStore';
+import { CommentsList } from '@/views/CommentsList';
 
 const SPEC_LABELS: Record<string, string> = {
     engine: 'Engine / Motor',
@@ -47,11 +51,29 @@ const formatSpecValue = (key: string, value: unknown): string => {
     }
 };
 
-const formatYears = (start: number | null, end: number | null): string => {
-    if (!start && !end) return '—';
-    if (start && !end) return `${start}–present`;
-    if (!start && end) return `–${end}`;
-    return `${start}–${end}`;
+const buildInfoboxRows = (v: VehicleDetail): [string, string][] => {
+    const rows: [string, string][] = [['Manufacturer', v.makeName]];
+
+    if (v.makeCountry) rows.push(['Country', v.makeCountry]);
+    rows.push(['Model', v.modelName]);
+    rows.push(['Production', formatYears(v.yearStart, v.yearEnd)]);
+    if (v.bodyStyle) rows.push(['Body Style', v.bodyStyle]);
+    if (v.fuelType) rows.push(['Fuel', v.fuelType]);
+    if (v.powerKw !== null) {
+        rows.push([
+            'Output',
+            `${v.powerKw} kW (${Math.round(v.powerKw * 1.341)} hp)`,
+        ]);
+    }
+    if (v.co2Gkm !== null) rows.push(['CO2', `${v.co2Gkm} g/km`]);
+
+    for (const [key, val] of Object.entries(v.specs || {})) {
+        if (val !== null && val !== undefined && val !== '') {
+            rows.push([SPEC_LABELS[key] ?? key, formatSpecValue(key, val)]);
+        }
+    }
+
+    return rows;
 };
 
 export const VehicleDetailView: React.FC = () => {
@@ -93,50 +115,12 @@ export const VehicleDetailView: React.FC = () => {
         );
     }
 
-    const specEntries = Object.entries(selectedVehicle.specs || {}).filter(
-        ([, value]) => value !== null && value !== undefined && value !== ''
-    );
     const primaryMedia = selectedVehicle.media[0] ?? null;
-
-    const infoboxRows: Array<[string, string]> = [
-        ['Manufacturer', selectedVehicle.makeName],
-        ...(selectedVehicle.makeCountry
-            ? [['Country', selectedVehicle.makeCountry] as [string, string]]
-            : []),
-        ['Model', selectedVehicle.modelName],
-        [
-            'Production',
-            formatYears(selectedVehicle.yearStart, selectedVehicle.yearEnd),
-        ],
-        ...(selectedVehicle.bodyStyle
-            ? [['Body Style', selectedVehicle.bodyStyle] as [string, string]]
-            : []),
-        ...(selectedVehicle.fuelType
-            ? [['Fuel / Powertrain', selectedVehicle.fuelType] as [string, string]]
-            : []),
-        ...(selectedVehicle.powerKw !== null
-            ? [
-                  [
-                      'Output',
-                      `${selectedVehicle.powerKw} kW (${Math.round(selectedVehicle.powerKw * 1.341)} hp)`,
-                  ] as [string, string],
-              ]
-            : []),
-        ...(selectedVehicle.co2Gkm !== null
-            ? [['CO₂ Emissions', `${selectedVehicle.co2Gkm} g/km`] as [string, string]]
-            : []),
-        ...specEntries.map(
-            ([key, val]) =>
-                [SPEC_LABELS[key] ?? key, formatSpecValue(key, val)] as [
-                    string,
-                    string,
-                ]
-        ),
-    ];
+    const infoboxRows = buildInfoboxRows(selectedVehicle);
 
     return (
         <article className="mx-auto max-w-7xl p-4">
-            <title>{`${selectedVehicle.makeName} ${selectedVehicle.modelName} (${selectedVehicle.name}) — AutoWiki`}</title>
+            <title>{`${selectedVehicle.makeName} ${selectedVehicle.modelName} (${selectedVehicle.name}) | AutoWiki`}</title>
             <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-stone-500">
                 <Link
                     to="/"
@@ -209,24 +193,22 @@ export const VehicleDetailView: React.FC = () => {
                             Overview
                         </h2>
                         <p className="text-[15px] leading-relaxed text-stone-700">
-                            {selectedVehicle.summary ||
-                                'No editorial overview has been imported for this entry yet.'}
+                            {selectedVehicle.summary || 'No overview yet.'}
                         </p>
 
                         <div className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-500">
                             <span className="font-medium text-stone-600">
-                                Sources &amp; License (
-                                {selectedVehicle.sourceLicense}):
+                                Sources ({selectedVehicle.sourceLicense}):
                             </span>{' '}
                             {selectedVehicle.attributionText ||
-                                `Imported from ${selectedVehicle.source}.`}
+                                `Source: ${selectedVehicle.source}`}
                         </div>
                     </div>
 
                     <CommentsList
                         entityType="generation"
                         entityId={selectedVehicle.id}
-                        heading={`Discussion — ${selectedVehicle.makeName} ${selectedVehicle.modelName} ${selectedVehicle.name}`}
+                        heading="Comments"
                     />
                 </div>
 
