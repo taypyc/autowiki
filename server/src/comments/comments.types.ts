@@ -1,9 +1,13 @@
+import { CommentEntityType } from '../database/schema';
+
 export interface CreateCommentDto {
     title: string;
     author: string;
     email: string;
     homePage?: string;
     parentId?: string;
+    entityType?: CommentEntityType;
+    entityId?: string;
 }
 
 export interface UpdateCommentDto {
@@ -16,6 +20,8 @@ export interface VoteCommentDto {
 
 export interface CommentNode {
     id: string;
+    entityType: CommentEntityType;
+    entityId?: string;
     author: string;
     email: string;
     homePage?: string;

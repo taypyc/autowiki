@@ -6,8 +6,10 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
 
+import { CommentEntityType } from '../database/schema';
 import { CommentsService } from './comments.service';
 import {
     CommentNode,
@@ -21,8 +23,11 @@ export class CommentsController {
     constructor(private readonly commentsService: CommentsService) {}
 
     @Get()
-    findAll(): Promise<CommentNode[]> {
-        return this.commentsService.findAll();
+    findAll(
+        @Query('entityType') entityType?: CommentEntityType,
+        @Query('entityId') entityId?: string
+    ): Promise<CommentNode[]> {
+        return this.commentsService.findAll({ entityType, entityId });
     }
 
     @Post()
