@@ -1,5 +1,5 @@
 {
-  "name": "comments_app",
+  "name": "autowiki",
   "private": true,
   "version": "1.0.0",
   "packageManager": "npm@10.9.7",
@@ -10,15 +10,14 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "dev:client": "turbo run dev --filter=comments-client",
-    "dev:server": "turbo run dev --filter=comments-api"
+    "dev:client": "turbo run dev --filter=autowiki-client",
+    "dev:server": "turbo run dev --filter=autowiki-api"
   },
   "devDependencies": {
+    "drizzle-orm": "^0.45.4",
     "turbo": "^2.5.0"
   },
-  "allowScripts": {
-    "esbuild@0.14.36": true,
-    "@parcel/watcher@2.6.0": true,
-    "fsevents@2.3.3": true
+  "overrides": {
+    "esbuild": "0.28.2"
   }
 }
