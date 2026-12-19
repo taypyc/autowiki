@@ -1,59 +1,54 @@
 # AutoWiki
 
-An automotive catalog and wiki with threaded comments on each vehicle page. It comes preloaded with a starter set of cars and can pull more entries from Wikidata and Wikipedia.
+Small car catalog / wiki where you can browse models and leave nested comments on each car page. Starts with a few preloaded vehicles and has a script to pull more from Wikidata/Wikipedia.
 
-Stack: React + Vite + Tailwind + Zustand + React Router (`client/`), NestJS + Drizzle ORM (`server/`), and PostgreSQL.
+Built with React + Vite + Tailwind + Zustand on the client, NestJS + Drizzle on the server, and Postgres.
 
-## Run with Docker
+## Docker
+
+Fastest way to run everything:
 
 ```bash
 docker compose up --build
 ```
 
-- Web app: `http://localhost:3000`
-- API: `http://localhost:4000/api`
-- PostgreSQL: `localhost:5432` (defaults in `.env.example`)
+Web application will be at `http://localhost:3000`, API at `http://localhost:4000/api`, Postgres on `5432` (default creds are in `.env.example`).
 
-To stop and remove containers:
+Stop it with `docker compose down`.
 
-```bash
-docker compose down
-```
+## Local dev (npm)
 
-## Run locally with npm
-
-Requires Node.js 22+ and a running PostgreSQL instance.
-
-1. Start PostgreSQL (either your local Postgres or just the DB container):
+Needs Node 22+ and Postgres running somewhere. If you don't have local Postgres, just spin up the DB container:
 
 ```bash
 docker compose up -d postgres
-```
-
-2. Install dependencies and start both `client` and `server`:
-
-```bash
 npm install
 npm run dev
 ```
 
-- Client (Vite): `http://localhost:5173` (proxies `/api` to `localhost:4000`)
-- API (NestJS): `http://localhost:4000/api`
-
-If your Postgres credentials differ from `.env.example`, set `DATABASE_URL` before running the server:
+Vite runs on `http://localhost:5173` and proxies `/api` to `localhost:4000`.
+If your DB creds are different from `.env.example`, export `DATABASE_URL` first:
 
 ```bash
 export DATABASE_URL="postgresql://autowiki_user:autowiki_pass@localhost:5432/autowiki_db"
 ```
 
-## Seed vehicles from Wikidata
+## Pulling more cars from Wikidata
 
-On first start, the API inserts a small built-in catalog automatically. To import more vehicles live from Wikidata SPARQL and Wikipedia summaries:
+The API seeds a handful of cars on first boot automatically. To grab more from Wikidata + Wikipedia:
 
 ```bash
 npm run db:seed:wikidata --workspace=server -- --limit=50
 ```
 
-- `--limit` is optional (defaults to `30`, capped at `200`).
-- The script matches existing records by Wikidata QID / slug, so it is safe to run multiple times.
-- Make sure PostgreSQL is running and `DATABASE_URL` is set if you are not using the default local connection string.
+`--limit` defaults to 30 (max 200). Safe to re-run, it deduplicates by Wikidata QID / slug.
+
+## Drizzle Studio
+
+To poke around the local DB in a browser:
+
+```bash
+npm run db:studio --workspace=server
+```
+
+Uses `DATABASE_URL` (or falls back to the local defaults) and opens on `https://local.drizzle.studio`.
