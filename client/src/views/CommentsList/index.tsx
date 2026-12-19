@@ -129,7 +129,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                     </p>
                 ) : (
                     <div className="overflow-x-auto rounded-md border border-stone-200 bg-white">
-                        <table className="w-full border-collapse text-left">
+                        <table className="w-full min-w-4xl border-collapse">
                             <thead className="bg-stone-100/80 text-xs font-semibold tracking-wide text-stone-600">
                                 <tr>
                                     <th

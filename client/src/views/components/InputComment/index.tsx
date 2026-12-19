@@ -252,7 +252,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
             >
                 <ArrowUp className="h-4 w-4" strokeWidth={2} />
             </button>
-            <span className="min-w-[1.25rem] text-center text-sm font-semibold text-slate-700">
+            <span className="min-w-5 text-center text-sm font-semibold text-slate-700">
                 {comment.votes}
             </span>
             <button
@@ -308,8 +308,8 @@ export const InputComment: React.FC<InputCommentProps> = ({
 
     const cascadingChildren = hasChildren ? (
         <div
-            className={`space-y-4 border-l-2 border-slate-200/80 pl-4 sm:pl-5 ${
-                depth < 6 ? 'ml-6 sm:ml-9' : 'ml-3 sm:ml-4'
+            className={`space-y-4 border-l-2 border-slate-200/80 pl-4 ${
+                depth < 6 ? 'ml-4' : 'ml-3'
             }`}
         >
             {isReplying && (
@@ -462,14 +462,14 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                         alt="CAPTCHA"
                                         width={150}
                                         height={42}
-                                        className="h-[42px] w-[150px] rounded border border-slate-200 select-none"
+                                        className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
                                     />
                                     <button
                                         type="button"
                                         onClick={refreshReplyCaptcha}
                                         title="Refresh CAPTCHA"
                                         aria-label="Refresh CAPTCHA"
-                                        className="cursor-pointer rounded border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                                        className="cursor-pointer rounded border border-slate-200 bg-white p-3 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                                     >
                                         <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
                                     </button>
@@ -542,7 +542,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                     id={`comment-${comment.id}`}
                     className="border-t border-slate-200 align-top transition hover:bg-slate-50/60"
                 >
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="p-3 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
                             <div
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-2 ring-white ${getAvatarStyle(
@@ -569,20 +569,20 @@ export const InputComment: React.FC<InputCommentProps> = ({
                         </div>
                     </td>
 
-                    <td className="px-4 py-3.5 text-sm text-slate-600 whitespace-nowrap">
+                    <td className="p-3 text-sm text-slate-600 whitespace-nowrap">
                         {comment.email}
                     </td>
 
-                    <td className="px-4 py-3.5 text-xs text-slate-500 whitespace-nowrap">
+                    <td className="p-3 text-xs text-slate-500 whitespace-nowrap">
                         <time dateTime={new Date(comment.createdAt).toISOString()}>
                             {formatTimestamp(comment.createdAt)}
                         </time>
                     </td>
 
-                    <td className="w-full px-4 py-3.5">
+                    <td className="w-full p-3">
                         <div className="space-y-2.5">
                             {commentBody}
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                                 {actionButtons}
                                 {voteControls}
                             </div>
@@ -592,7 +592,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
 
                 {!isCollapsed && hasChildren && (
                     <tr className="border-t border-slate-100 bg-white">
-                        <td colSpan={4} className="px-4 py-4">
+                        <td colSpan={4} className="p-4">
                             {cascadingChildren}
                         </td>
                     </tr>

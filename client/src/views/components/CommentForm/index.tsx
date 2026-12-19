@@ -185,7 +185,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                             alt="CAPTCHA"
                             width={150}
                             height={42}
-                            className="h-[42px] w-[150px] rounded border border-slate-200 select-none"
+                            className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
                         />
                         <button
                             type="button"

@@ -135,7 +135,7 @@ export const VehicleDetailView: React.FC = () => {
     ];
 
     return (
-        <article className="mx-auto max-w-6xl px-4 py-6">
+        <article className="mx-auto max-w-7xl p-4">
             <title>{`${selectedVehicle.makeName} ${selectedVehicle.modelName} (${selectedVehicle.name}) — AutoWiki`}</title>
             <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-stone-500">
                 <Link
@@ -249,7 +249,7 @@ export const VehicleDetailView: React.FC = () => {
                                     primaryMedia.caption ||
                                     `${selectedVehicle.makeName} ${selectedVehicle.modelName}`
                                 }
-                                className="h-48 w-full object-cover"
+                                className="w-full"
                             />
                             <figcaption className="px-3 py-1.5 text-[11px] text-stone-500">
                                 {primaryMedia.author && (

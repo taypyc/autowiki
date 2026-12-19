@@ -28,7 +28,7 @@ export const App: React.FC = () => {
             <RouteEffects />
             <div className="min-h-screen bg-stone-50 text-stone-800 antialiased">
                 <header className="sticky top-0 z-10 border-b border-stone-200 bg-white/95 backdrop-blur-xs">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between p-4">
                         <Link to="/" className="flex items-baseline gap-2 text-left">
                             <span className="font-serif text-xl font-bold tracking-tight text-stone-900">
                                 AutoWiki

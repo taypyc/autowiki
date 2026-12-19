@@ -77,7 +77,7 @@ export const WikiCatalog: React.FC = () => {
     };
 
     return (
-        <main className="mx-auto max-w-6xl px-4 py-6">
+        <main className="mx-auto max-w-8xl px-4 py-6">
             <title>AutoWiki — Open Automotive Encyclopedia</title>
             <div className="mb-6 flex flex-col gap-3 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
@@ -243,7 +243,7 @@ export const WikiCatalog: React.FC = () => {
                         onSubmit={handleSearchSubmit}
                         className="mb-4 flex flex-wrap items-center gap-2"
                     >
-                        <div className="relative flex-1 min-w-[220px]">
+                        <div className="relative flex-1 min-w-55">
                             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
                             <input
                                 type="text"
