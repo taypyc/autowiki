@@ -1,14 +1,27 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
 
-import { useCommentsStore } from '../../data/stores/useCommentsStore';
+import {
+    CommentEntityType,
+    useCommentsStore,
+} from '../../data/stores/useCommentsStore';
 import { CommentForm } from '../components/CommentForm';
 import { InputComment } from '../components/InputComment';
 
 type SortField = 'author' | 'email' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
 
-export const CommentsList: React.FC = () => {
+interface CommentsListProps {
+    entityType?: CommentEntityType;
+    entityId?: string | null;
+    heading?: string;
+}
+
+export const CommentsList: React.FC<CommentsListProps> = ({
+    entityType = 'global',
+    entityId = null,
+    heading = 'Community Comments & Owner Notes',
+}) => {
     const [
         comments,
         isLoading,
@@ -30,8 +43,8 @@ export const CommentsList: React.FC = () => {
     ]);
 
     useEffect(() => {
-        fetchComments();
-    }, [fetchComments]);
+        fetchComments(entityType, entityId);
+    }, [fetchComments, entityType, entityId]);
 
     const [sortField, setSortField] = useState<SortField>('createdAt');
     const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -61,7 +74,12 @@ export const CommentsList: React.FC = () => {
 
     const renderSortIcon = (field: SortField) => {
         if (sortField !== field) {
-            return <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" strokeWidth={1.8} />;
+            return (
+                <ArrowUpDown
+                    className="h-3.5 w-3.5 text-slate-400"
+                    strokeWidth={1.8}
+                />
+            );
         }
         return sortDirection === 'asc' ? (
             <ArrowUp className="h-3.5 w-3.5 text-slate-800" strokeWidth={2} />
@@ -71,29 +89,30 @@ export const CommentsList: React.FC = () => {
     };
 
     return (
-        <article className="mx-auto px-4 py-8 sm:px-6">
-            <p className="mb-5">
-                <img
-                    src="https://placehold.co/900x600"
-                    alt="Placeholder Image"
-                    width={900}
-                    height={600}
-                    className="h-auto w-full rounded-md"
-                />
-            </p>
-            <p className="mb-8 text-[15px] leading-relaxed text-slate-700">
-                It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).
-            </p>
+        <section className="mt-8 border-t border-stone-200 pt-6">
+            <div className="mb-4 flex items-center gap-2">
+                <MessageSquare className="h-4 w-4 text-stone-500" />
+                <h2 className="font-serif text-lg font-semibold text-stone-900">
+                    {heading}
+                </h2>
+                <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
+                    {comments.length}
+                </span>
+            </div>
 
-            <section className="mb-8">
+            <div className="mb-8">
                 <CommentForm
                     onSubmit={(payload) => {
-                        createComment(payload);
+                        createComment({
+                            ...payload,
+                            entityType,
+                            entityId: entityId ?? undefined,
+                        });
                     }}
                 />
-            </section>
+            </div>
 
-            <section>
+            <div>
                 {error && (
                     <p className="mb-4 rounded-md border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
                         {error}
@@ -104,15 +123,19 @@ export const CommentsList: React.FC = () => {
                         Loading comments...
                     </p>
                 ) : !sortedComments.length ? (
-                    <p className="py-6 text-center text-sm text-slate-400">
-                        There are no comments yet.
+                    <p className="rounded-md border border-dashed border-stone-300 bg-white py-8 text-center text-sm text-stone-400">
+                        No comments on this vehicle yet. Share ownership tips,
+                        reliability notes, or corrections above.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
+                    <div className="overflow-x-auto rounded-md border border-stone-200 bg-white">
                         <table className="w-full border-collapse text-left">
-                            <thead className="bg-[#f4f6fa] text-xs font-semibold tracking-wide text-slate-600">
+                            <thead className="bg-stone-100/80 text-xs font-semibold tracking-wide text-stone-600">
                                 <tr>
-                                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                                    <th
+                                        scope="col"
+                                        className="px-4 py-3 whitespace-nowrap"
+                                    >
                                         <button
                                             type="button"
                                             onClick={() => handleSort('author')}
@@ -122,7 +145,10 @@ export const CommentsList: React.FC = () => {
                                             {renderSortIcon('author')}
                                         </button>
                                     </th>
-                                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                                    <th
+                                        scope="col"
+                                        className="px-4 py-3 whitespace-nowrap"
+                                    >
                                         <button
                                             type="button"
                                             onClick={() => handleSort('email')}
@@ -132,10 +158,15 @@ export const CommentsList: React.FC = () => {
                                             {renderSortIcon('email')}
                                         </button>
                                     </th>
-                                    <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                                    <th
+                                        scope="col"
+                                        className="px-4 py-3 whitespace-nowrap"
+                                    >
                                         <button
                                             type="button"
-                                            onClick={() => handleSort('createdAt')}
+                                            onClick={() =>
+                                                handleSort('createdAt')
+                                            }
                                             className="cursor-pointer inline-flex items-center gap-1.5 hover:text-slate-900"
                                         >
                                             <span>Date Added</span>
@@ -163,7 +194,7 @@ export const CommentsList: React.FC = () => {
                         </table>
                     </div>
                 )}
-            </section>
-        </article>
+            </div>
+        </section>
     );
 };

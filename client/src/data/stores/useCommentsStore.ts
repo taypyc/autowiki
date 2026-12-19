@@ -1,8 +1,12 @@
 import create from 'zustand';
 import { toast } from 'sonner';
 
+export type CommentEntityType = 'global' | 'make' | 'model' | 'generation';
+
 export interface Comment {
     id: string;
+    entityType: CommentEntityType;
+    entityId?: string;
     author: string;
     email: string;
     homePage?: string;
@@ -18,13 +22,20 @@ export interface CreateCommentPayload {
     email: string;
     homePage?: string;
     parentId?: string;
+    entityType?: CommentEntityType;
+    entityId?: string;
 }
 
 interface CommentsStore {
     comments: Comment[];
+    activeEntityType: CommentEntityType;
+    activeEntityId: string | null;
     isLoading: boolean;
     error: string | null;
-    fetchComments: () => Promise<void>;
+    fetchComments: (
+        entityType?: CommentEntityType,
+        entityId?: string | null
+    ) => Promise<void>;
     createComment: (payload: CreateCommentPayload) => Promise<void>;
     updateComment: (id: string, title: string) => Promise<void>;
     removeComment: (id: string) => Promise<void>;
@@ -99,20 +110,32 @@ const parseError = async (res: Response): Promise<string> => {
         if (typeof data?.message === 'string') return data.message;
         if (Array.isArray(data?.message)) return data.message.join(', ');
     } catch {
-        // ignore JSON parse failure
     }
     return `Request failed (${res.status})`;
 };
 
 export const useCommentsStore = create<CommentsStore>((set, get) => ({
     comments: [],
+    activeEntityType: 'global',
+    activeEntityId: null,
     isLoading: false,
     error: null,
 
-    fetchComments: async () => {
-        set({ isLoading: true, error: null });
+    fetchComments: async (entityType = 'global', entityId = null) => {
+        set({
+            isLoading: true,
+            error: null,
+            activeEntityType: entityType,
+            activeEntityId: entityId,
+            comments: [],
+        });
+
         try {
-            const res = await fetch(API_BASE);
+            const params = new URLSearchParams({ entityType });
+            if (entityId) {
+                params.set('entityId', entityId);
+            }
+            const res = await fetch(`${API_BASE}?${params.toString()}`);
             if (!res.ok) throw new Error(await parseError(res));
             const data: Comment[] = await res.json();
             set({ comments: data, isLoading: false });
@@ -129,12 +152,18 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         const trimmedEmail = payload.email.trim();
         if (!trimmedTitle || !trimmedAuthor || !trimmedEmail) return;
 
+        const { activeEntityType, activeEntityId } = get();
+        const entityType = payload.entityType ?? activeEntityType;
+        const entityId = payload.entityId ?? activeEntityId ?? undefined;
+
         try {
             const res = await fetch(API_BASE, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     ...payload,
+                    entityType,
+                    entityId,
                     title: trimmedTitle,
                     author: trimmedAuthor,
                     email: trimmedEmail,
