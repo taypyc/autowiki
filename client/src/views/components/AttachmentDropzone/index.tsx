@@ -104,7 +104,7 @@ export const AttachmentDropzone: React.FC<AttachmentDropzoneProps> = ({
                                 setIsLightboxOpen(true);
                             }}
                             title="Preview attachment"
-                            className="flex w-full cursor-pointer flex-wrap items-center gap-4 text-left text-xs text-slate-700 hover:text-sky-700"
+                            className="flex w-full cursor-pointer flex-wrap items-center gap-4 text-left text-xs text-slate-700 hover:text-sky-700 outline-0"
                         >
                             {isImageAttachment(attachment) ? (
                                 <img
@@ -112,7 +112,7 @@ export const AttachmentDropzone: React.FC<AttachmentDropzoneProps> = ({
                                     alt={attachment.name}
                                     width={attachment.width}
                                     height={attachment.height}
-                                    className="max-w-full rounded-xs"
+                                    className="max-w-full rounded-md hover:ring-3 hover:ring-red-500"
                                 />
                             ) : (
                                 <FileText className="h-4 w-4 shrink-0 text-slate-500" />
