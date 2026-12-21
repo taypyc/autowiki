@@ -100,7 +100,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
         <section className="mt-8 border-t border-stone-200 pt-6">
             <div className="mb-4 flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-stone-500" />
-                <h2 className="font-serif text-lg font-semibold text-stone-900">
+                <h2 className="text-lg font-semibold text-stone-900">
                     {heading}
                 </h2>
                 <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">

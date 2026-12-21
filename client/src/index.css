@@ -1,42 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-    --animate-lightbox-fade: lightbox-fade-in 180ms ease-out forwards;
-    --animate-lightbox-zoom: lightbox-zoom-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --font-primary: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --animate-lightbox-fade: lightbox-fade-in 180ms ease-out forwards;
+  --animate-lightbox-zoom: lightbox-zoom-in 220ms cubic-bezier(0.16, 1, 0.3, 1)
+    forwards;
 
-    @keyframes lightbox-fade-in {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
+  @keyframes lightbox-fade-in {
+    from {
+      opacity: 0;
     }
+    to {
+      opacity: 1;
+    }
+  }
 
-    @keyframes lightbox-zoom-in {
-        from {
-            opacity: 0;
-            transform: scale(0.92);
-        }
-        to {
-            opacity: 1;
-            transform: scale(1);
-        }
+  @keyframes lightbox-zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
     }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 .rich-comment-content a {
-    @apply text-sky-700 underline underline-offset-2 hover:text-sky-900;
+  @apply text-sky-700 underline underline-offset-2 hover:text-sky-900;
 }
 
 .rich-comment-content code {
-    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.875em] text-slate-900;
+  @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.875em] text-slate-900;
 }
 
 .rich-comment-content strong {
-    @apply font-bold;
+  @apply font-bold;
 }
 
 .rich-comment-content i {
-    @apply italic;
+  @apply italic;
 }

@@ -140,7 +140,7 @@ export const VehicleDetailView: React.FC = () => {
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_320px]">
                 <div className="min-w-0">
                     <div className="border-b border-stone-200 pb-4">
-                        <h1 className="font-serif text-3xl font-bold tracking-tight text-stone-900">
+                        <h1 className="text-3xl font-bold tracking-tight text-stone-900">
                             {selectedVehicle.makeName}{' '}
                             {selectedVehicle.modelName}{' '}
                             <span className="font-normal text-stone-500">
@@ -192,7 +192,7 @@ export const VehicleDetailView: React.FC = () => {
                         <h2 className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">
                             Overview
                         </h2>
-                        <p className="text-[15px] leading-relaxed text-stone-700">
+                        <p className="text-base leading-relaxed text-stone-700">
                             {selectedVehicle.summary || 'No overview yet.'}
                         </p>
 
@@ -214,7 +214,7 @@ export const VehicleDetailView: React.FC = () => {
 
                 <aside className="overflow-hidden rounded-md border border-stone-200 bg-white lg:sticky lg:top-16">
                     <div className="border-b border-stone-200 bg-stone-100/80 px-4 py-2.5 text-center">
-                        <div className="font-serif text-sm font-bold text-stone-900">
+                        <div className="text-sm font-bold text-stone-900">
                             {selectedVehicle.makeName}{' '}
                             {selectedVehicle.modelName}
                         </div>

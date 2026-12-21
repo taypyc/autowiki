@@ -368,7 +368,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                         popover.showPopover();
                     }
                 }}
-                className={`rich-comment-content whitespace-pre-wrap text-[15px] leading-relaxed ${
+                className={`rich-comment-content whitespace-pre-wrap text-base leading-relaxed ${
                     comment.attachment ? 'cursor-pointer' : ''
                 }`}
                 dangerouslySetInnerHTML={{
@@ -757,12 +757,12 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                 href={comment.homePage}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[15px] font-bold text-slate-900 underline-offset-2 hover:underline"
+                                className="text-base font-bold text-slate-900 underline-offset-2 hover:underline"
                             >
                                 {comment.author}
                             </a>
                         ) : (
-                            <span className="text-[15px] font-bold text-slate-900">
+                            <span className="text-base font-bold text-slate-900">
                                 {comment.author}
                             </span>
                         )}

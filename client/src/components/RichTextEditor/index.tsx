@@ -654,7 +654,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
             <div className="relative">
                 {isEmpty && (
-                    <span className="pointer-events-none absolute top-2 left-3 text-[15px] text-slate-400">
+                    <span className="pointer-events-none absolute top-2 left-3 text-base text-slate-400">
                         {placeholder}
                     </span>
                 )}
@@ -672,7 +672,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     onMouseUp={syncActiveTags}
                     onKeyDown={handleKeyDown}
                     onPaste={handlePaste}
-                    className={`rich-comment-content ${minHeightClass} max-h-80 w-full resize-y overflow-y-auto px-3 py-2 text-[15px] leading-relaxed whitespace-pre-wrap text-slate-800 focus:outline-none`}
+                    className={`rich-comment-content ${minHeightClass} max-h-80 w-full resize-y overflow-y-auto px-3 py-2 text-base leading-relaxed whitespace-pre-wrap text-slate-800 focus:outline-none`}
                 />
             </div>
         </div>

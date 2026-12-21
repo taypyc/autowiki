@@ -29,7 +29,7 @@ export const App: React.FC = () => (
             <header className="sticky top-0 z-10 border-b border-stone-200 bg-white/95 backdrop-blur-xs">
                 <div className="mx-auto flex max-w-7xl items-center justify-between p-4">
                     <Link to="/" className="flex items-baseline gap-2 text-left">
-                        <span className="font-serif text-xl font-bold tracking-tight text-stone-900">
+                        <span className="text-xl font-bold tracking-tight text-stone-900">
                             AutoWiki
                         </span>
                         <span className="hidden text-xs text-stone-400 sm:inline">

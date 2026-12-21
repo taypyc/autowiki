@@ -75,7 +75,7 @@ export const WikiCatalog: React.FC = () => {
             <title>AutoWiki</title>
             <div className="mb-6 flex flex-col gap-3 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="font-serif text-2xl font-bold text-stone-900">
+                    <h1 className="text-2xl font-bold text-stone-900">
                         Vehicles
                     </h1>
                     <p className="mt-1 text-sm text-stone-500">
@@ -300,7 +300,7 @@ export const WikiCatalog: React.FC = () => {
                                         />
                                     ) : (
                                         <div className="hidden h-16 w-24 shrink-0 flex-col items-center justify-center rounded border border-stone-200 bg-stone-50 text-center sm:flex">
-                                            <span className="font-serif text-xs font-semibold text-stone-600">
+                                            <span className="text-xs font-semibold text-stone-600">
                                                 {vehicle.makeName.slice(0, 10)}
                                             </span>
                                             <span className="mt-0.5 text-[10px] text-stone-400">
@@ -311,10 +311,10 @@ export const WikiCatalog: React.FC = () => {
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                            <h3 className="font-serif text-base font-semibold text-stone-900 group-hover:text-sky-700">
+                                            <h3 className="text-base font-semibold text-stone-900 group-hover:text-sky-700">
                                                 {vehicle.makeName}{' '}
                                                 {vehicle.modelName}{' '}
-                                                <span className="font-sans text-sm font-normal text-stone-500">
+                                                <span className="text-sm font-normal text-stone-500">
                                                     - {vehicle.name}
                                                 </span>
                                             </h3>
