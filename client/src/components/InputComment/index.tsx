@@ -87,6 +87,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
     const [isReplying, setIsReplying] = useState(false);
     const [isBookmarked, setIsBookmarked] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isAttachmentVisible, setIsAttachmentVisible] = useState(false);
     const [value, setValue] = useState(comment.title);
     const [editAttachment, setEditAttachment] =
         useState<CommentAttachment | null>(comment.attachment ?? null);
@@ -380,43 +381,49 @@ export const InputComment: React.FC<InputCommentProps> = ({
                 <>
                     <Button
                         variant="secondary"
-                        popoverTarget={`attachment-popover-${comment.id}`}
+                        aria-expanded={isAttachmentVisible}
+                        onClick={() => setIsAttachmentVisible((prev) => !prev)}
                         className="inline-flex items-center gap-1.5"
                     >
                         <Paperclip className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-                        <span>Show an attachment</span>
+                        <span>
+                            {isAttachmentVisible
+                                ? 'Hide an attachment'
+                                : 'Show an attachment'}
+                        </span>
                     </Button>
-                    {isImageAttachment(comment.attachment) ? (
-                        <button
-                            type="button"
-                            popoverTarget={`attachment-popover-${comment.id}`}
-                            className="group relative block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
-                        >
-                            <img
-                                src={comment.attachment.data}
-                                alt={comment.attachment.name}
-                                className="max-h-40 max-w-60 object-contain transition duration-200 group-hover:scale-[1.02]"
-                            />
-                            <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100">
-                                <ZoomIn className="h-3 w-3" />
-                                View
-                            </span>
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            popoverTarget={`attachment-popover-${comment.id}`}
-                            className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
-                        >
-                            <FileText className="h-4 w-4 text-slate-500" />
-                            <span className="max-w-56 truncate font-medium">
-                                {comment.attachment.name}
-                            </span>
-                            <span className="text-slate-400">
-                                ({formatFileSize(comment.attachment.size)})
-                            </span>
-                        </button>
-                    )}
+                    {isAttachmentVisible &&
+                        (isImageAttachment(comment.attachment) ? (
+                            <button
+                                type="button"
+                                popoverTarget={`attachment-popover-${comment.id}`}
+                                className="group relative block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
+                            >
+                                <img
+                                    src={comment.attachment.data}
+                                    alt={comment.attachment.name}
+                                    className="max-h-40 max-w-60 object-contain transition duration-200 group-hover:scale-[1.02]"
+                                />
+                                <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100">
+                                    <ZoomIn className="h-3 w-3" />
+                                    View
+                                </span>
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                popoverTarget={`attachment-popover-${comment.id}`}
+                                className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+                            >
+                                <FileText className="h-4 w-4 text-slate-500" />
+                                <span className="max-w-56 truncate font-medium">
+                                    {comment.attachment.name}
+                                </span>
+                                <span className="text-slate-400">
+                                    ({formatFileSize(comment.attachment.size)})
+                                </span>
+                            </button>
+                        ))}
                 </>
             )}
         </div>

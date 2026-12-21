@@ -548,7 +548,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
     return (
         <div className="overflow-hidden rounded border border-slate-200 bg-white focus-within:border-slate-400">
-            <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1.5">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-2">
                 <button
                     type="button"
                     title="Bold (<strong>)"
