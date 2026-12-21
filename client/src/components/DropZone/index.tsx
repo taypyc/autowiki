@@ -8,9 +8,9 @@ import {
     isImageAttachment,
     processAttachmentFile,
 } from '@/data/attachments';
-import { AttachmentLightbox } from '@components/AttachmentLightbox';
+import { Lightbox } from '@components/Lightbox';
 
-interface AttachmentDropzoneProps {
+interface DropZoneProps {
     attachment: CommentAttachment | null;
     error: string | null;
     onChange: (attachment: CommentAttachment | null) => void;
@@ -18,7 +18,7 @@ interface AttachmentDropzoneProps {
     compact?: boolean;
 }
 
-export const AttachmentDropzone: React.FC<AttachmentDropzoneProps> = ({
+export const DropZone: React.FC<DropZoneProps> = ({
     attachment,
     error,
     onChange,
@@ -160,7 +160,7 @@ export const AttachmentDropzone: React.FC<AttachmentDropzoneProps> = ({
             {error && <p className="text-xs text-rose-600">{error}</p>}
 
             {isLightboxOpen && attachment && (
-                <AttachmentLightbox
+                <Lightbox
                     attachment={attachment}
                     onClose={() => setIsLightboxOpen(false)}
                 />

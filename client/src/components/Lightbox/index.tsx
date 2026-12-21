@@ -8,13 +8,13 @@ import {
     isImageAttachment,
 } from '@/data/attachments';
 
-interface AttachmentLightboxProps {
+interface LightboxProps {
     id?: string;
     attachment: CommentAttachment;
     onClose?: () => void;
 }
 
-export const AttachmentLightbox: React.FC<AttachmentLightboxProps> = ({
+export const Lightbox: React.FC<LightboxProps> = ({
     id,
     attachment,
     onClose,
@@ -111,10 +111,15 @@ export const AttachmentLightbox: React.FC<AttachmentLightboxProps> = ({
                     />
                     <div className="mt-2 flex items-center justify-between gap-4 px-1 text-xs text-stone-600">
                         <span className="truncate font-medium text-stone-800">
-                            {attachment.name}{' '}
-                            <span className="font-normal text-stone-400">
-                                ({formatFileSize(attachment.size)})
-                            </span>
+                            {attachment.name}
+                            {attachment.size > 0 && (
+                                <>
+                                    {' '}
+                                    <span className="font-normal text-stone-400">
+                                        ({formatFileSize(attachment.size)})
+                                    </span>
+                                </>
+                            )}
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5">
                             <button

@@ -3,7 +3,7 @@ import { RefreshCw } from 'lucide-react';
 
 import { CommentAttachment } from '@/data/attachments';
 import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
-import { AttachmentDropzone } from '@components/AttachmentDropzone';
+import { DropZone } from '@components/DropZone';
 import { RichTextEditor } from '@components/RichTextEditor';
 import {
     CommentFormErrors,
@@ -182,7 +182,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                 )}
             </div>
 
-            <AttachmentDropzone
+            <DropZone
                 attachment={attachment}
                 error={attachmentError}
                 onChange={setAttachment}

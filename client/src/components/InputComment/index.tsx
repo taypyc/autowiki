@@ -22,8 +22,8 @@ import {
 } from '@/data/attachments';
 import { sanitizeCommentHtml } from '@/data/html';
 import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
-import { AttachmentDropzone } from '@components/AttachmentDropzone';
-import { AttachmentLightbox } from '@components/AttachmentLightbox';
+import { DropZone } from '@components/DropZone';
+import { Lightbox } from '@components/Lightbox';
 import { Button } from '@components/Button';
 import { RichTextEditor } from '@components/RichTextEditor';
 import {
@@ -326,7 +326,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                 value={value}
                 onChange={setValue}
             />
-            <AttachmentDropzone
+            <DropZone
                 attachment={editAttachment}
                 error={editAttachmentError}
                 onChange={setEditAttachment}
@@ -579,7 +579,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             )}
                         </div>
 
-                        <AttachmentDropzone
+                        <DropZone
                             attachment={replyAttachment}
                             error={replyAttachmentError}
                             onChange={setReplyAttachment}
@@ -726,7 +726,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                 {voteControls}
                             </div>
                             {comment.attachment && (
-                                <AttachmentLightbox
+                                <Lightbox
                                     id={`attachment-popover-${comment.id}`}
                                     attachment={comment.attachment}
                                 />
@@ -799,7 +799,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
             )}
 
             {comment.attachment && (
-                <AttachmentLightbox
+                <Lightbox
                     id={`attachment-popover-${comment.id}`}
                     attachment={comment.attachment}
                 />

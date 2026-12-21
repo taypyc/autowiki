@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
+import { Lightbox } from '@components/Lightbox';
 import { formatYears } from '@/data/helpers';
 import {
     useVehiclesStore,
@@ -224,22 +225,42 @@ export const VehicleDetailView: React.FC = () => {
                     </div>
 
                     {primaryMedia && (
-                        <figure className="border-b border-stone-200 bg-stone-50">
-                            <img
-                                src={primaryMedia.imageUrl}
-                                alt={
-                                    primaryMedia.caption ||
-                                    `${selectedVehicle.makeName} ${selectedVehicle.modelName}`
-                                }
-                                className="w-full"
+                        <>
+                            <figure className="border-b border-stone-200 bg-stone-50">
+                                <img
+                                    src={primaryMedia.imageUrl}
+                                    alt={
+                                        primaryMedia.caption ||
+                                        `${selectedVehicle.makeName} ${selectedVehicle.modelName}`
+                                    }
+                                    onClick={() =>
+                                        document
+                                            .getElementById(
+                                                `vehicle-media-popover-${selectedVehicle.id}`
+                                            )
+                                            ?.showPopover()
+                                    }
+                                    className="w-full cursor-zoom-in"
+                                />
+                                <figcaption className="px-3 py-1.5 text-[11px] text-stone-500">
+                                    {primaryMedia.author && (
+                                        <span>{primaryMedia.author} · </span>
+                                    )}
+                                    <span>{primaryMedia.license}</span>
+                                </figcaption>
+                            </figure>
+                            <Lightbox
+                                id={`vehicle-media-popover-${selectedVehicle.id}`}
+                                attachment={{
+                                    name:
+                                        primaryMedia.caption ||
+                                        `${selectedVehicle.makeName} ${selectedVehicle.modelName}`,
+                                    type: 'image/jpeg',
+                                    size: 0,
+                                    data: primaryMedia.imageUrl,
+                                }}
                             />
-                            <figcaption className="px-3 py-1.5 text-[11px] text-stone-500">
-                                {primaryMedia.author && (
-                                    <span>{primaryMedia.author} · </span>
-                                )}
-                                <span>{primaryMedia.license}</span>
-                            </figcaption>
-                        </figure>
+                        </>
                     )}
 
                     <dl className="divide-y divide-stone-100 text-xs">
