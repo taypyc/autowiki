@@ -16,23 +16,19 @@ export interface CommentAttachment {
 export const MAX_IMAGE_WIDTH = 320;
 export const MAX_IMAGE_HEIGHT = 240;
 export const MAX_TEXT_BYTES = 100 * 1024;
-export const ATTACHMENT_ACCEPT = '.jpg,.jpeg,.gif,.png,.txt,image/jpeg,image/gif,image/png,text/plain';
+export const ATTACHMENT_ACCEPT =
+    '.jpg,.jpeg,.gif,.png,.txt,image/jpeg,image/gif,image/png,text/plain';
 
 const IMAGE_MIME_BY_EXT: Record<string, AttachmentMimeType> = {
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.png': 'image/png',
-    '.gif': 'image/gif',
-};
-
-const getExtension = (name: string): string => {
-    const idx = name.lastIndexOf('.');
-    return idx >= 0 ? name.slice(idx).toLowerCase() : '';
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    gif: 'image/gif',
 };
 
 const resolveMimeType = (file: File): AttachmentMimeType | null => {
-    const ext = getExtension(file.name);
-    if (ext === '.txt' && (!file.type || file.type === 'text/plain')) {
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (ext === 'txt' && (!file.type || file.type === 'text/plain')) {
         return 'text/plain';
     }
     if (
@@ -62,17 +58,13 @@ const loadImage = (src: string): Promise<HTMLImageElement> =>
     });
 
 const dataUrlByteSize = (dataUrl: string): number => {
-    const commaIdx = dataUrl.indexOf(',');
-    if (commaIdx < 0) return 0;
-    const base64 = dataUrl.slice(commaIdx + 1);
+    const base64 = dataUrl.split(',')[1] ?? '';
     const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
-    return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
+    return Math.floor((base64.length * 3) / 4) - padding;
 };
 
-export const formatFileSize = (bytes: number): string => {
-    if (bytes < 1024) return `${bytes} B`;
-    return `${(bytes / 1024).toFixed(1)} KB`;
-};
+export const formatFileSize = (bytes: number): string =>
+    bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`;
 
 export const isImageAttachment = (attachment: CommentAttachment): boolean =>
     attachment.type.startsWith('image/');
@@ -89,16 +81,11 @@ export const processAttachmentFile = async (
         if (file.size > MAX_TEXT_BYTES) {
             throw new Error('Text file must not exceed 100 KB.');
         }
-        const text = await file.text();
-        const byteSize = new TextEncoder().encode(text).byteLength;
-        if (byteSize > MAX_TEXT_BYTES) {
-            throw new Error('Text file must not exceed 100 KB.');
-        }
         return {
             name: file.name,
             type: 'text/plain',
-            size: byteSize,
-            data: text,
+            size: file.size,
+            data: await file.text(),
         };
     }
 
@@ -121,12 +108,12 @@ export const processAttachmentFile = async (
         MAX_IMAGE_WIDTH / naturalWidth,
         MAX_IMAGE_HEIGHT / naturalHeight
     );
-    const targetWidth = Math.max(1, Math.round(naturalWidth * scale));
-    const targetHeight = Math.max(1, Math.round(naturalHeight * scale));
+    const width = Math.round(naturalWidth * scale);
+    const height = Math.round(naturalHeight * scale);
 
     const canvas = document.createElement('canvas');
-    canvas.width = targetWidth;
-    canvas.height = targetHeight;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
         throw new Error('Canvas is not supported in this browser.');
@@ -134,22 +121,22 @@ export const processAttachmentFile = async (
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+    ctx.drawImage(img, 0, 0, width, height);
 
     const outputType: AttachmentMimeType =
         mimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png';
-    const resizedDataUrl = canvas.toDataURL(outputType, 0.9);
-    const resizedName =
+    const data = canvas.toDataURL(outputType, 0.9);
+    const name =
         mimeType === 'image/gif'
             ? file.name.replace(/\.gif$/i, '.png')
             : file.name;
 
     return {
-        name: resizedName,
+        name,
         type: outputType,
-        size: dataUrlByteSize(resizedDataUrl),
-        data: resizedDataUrl,
-        width: targetWidth,
-        height: targetHeight,
+        size: dataUrlByteSize(data),
+        data,
+        width,
+        height,
     };
 };
