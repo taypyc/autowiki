@@ -1,7 +1,9 @@
 import React, { useState, useId, useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 
+import { CommentAttachment } from '@/data/attachments';
 import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
+import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
 import {
     CommentFormErrors,
     generateCaptchaCode,
@@ -26,6 +28,8 @@ export const CommentForm: React.FC<CommentFormProps> = ({
     const [homePage, setHomePage] = useState('');
     const [captchaInput, setCaptchaInput] = useState('');
     const [text, setText] = useState('');
+    const [attachment, setAttachment] = useState<CommentAttachment | null>(null);
+    const [attachmentError, setAttachmentError] = useState<string | null>(null);
     const [errors, setErrors] = useState<CommentFormErrors>({});
     const [captchaCode, setCaptchaCode] = useState(() => generateCaptchaCode());
 
@@ -53,6 +57,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
             email: email.trim(),
             homePage: homePage.trim() || undefined,
             title: text.trim(),
+            attachment: attachment ?? undefined,
         });
 
         setAuthor('');
@@ -60,6 +65,8 @@ export const CommentForm: React.FC<CommentFormProps> = ({
         setHomePage('');
         setCaptchaInput('');
         setText('');
+        setAttachment(null);
+        setAttachmentError(null);
         setErrors({});
         setCaptchaCode(generateCaptchaCode());
     };
@@ -170,6 +177,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                     <p className="mt-1 text-xs text-rose-600">{errors.text}</p>
                 )}
             </div>
+
+            <AttachmentDropzone
+                attachment={attachment}
+                error={attachmentError}
+                onChange={setAttachment}
+                onError={setAttachmentError}
+            />
 
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>

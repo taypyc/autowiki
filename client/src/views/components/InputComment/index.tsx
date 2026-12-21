@@ -4,15 +4,24 @@ import {
     ArrowUp,
     Bookmark,
     CircleArrowUp,
+    FileText,
     Hash,
     Pencil,
     RefreshCw,
     Reply,
     Trash2,
+    ZoomIn,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import {
+    CommentAttachment,
+    formatFileSize,
+    isImageAttachment,
+} from '@/data/attachments';
 import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
+import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
+import { AttachmentLightbox } from '@/views/components/AttachmentLightbox';
 import {
     CommentFormErrors,
     generateCaptchaCode,
@@ -72,11 +81,17 @@ export const InputComment: React.FC<InputCommentProps> = ({
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [value, setValue] = useState(comment.title);
 
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [replyAuthor, setReplyAuthor] = useState('');
     const [replyEmail, setReplyEmail] = useState('');
     const [replyHomePage, setReplyHomePage] = useState('');
     const [replyCaptchaInput, setReplyCaptchaInput] = useState('');
     const [replyText, setReplyText] = useState('');
+    const [replyAttachment, setReplyAttachment] =
+        useState<CommentAttachment | null>(null);
+    const [replyAttachmentError, setReplyAttachmentError] = useState<
+        string | null
+    >(null);
     const [replyErrors, setReplyErrors] = useState<CommentFormErrors>({});
     const [replyCaptchaCode, setReplyCaptchaCode] = useState(() => generateCaptchaCode());
 
@@ -95,6 +110,8 @@ export const InputComment: React.FC<InputCommentProps> = ({
         setReplyHomePage('');
         setReplyCaptchaInput('');
         setReplyText('');
+        setReplyAttachment(null);
+        setReplyAttachmentError(null);
         setReplyErrors({});
         setReplyCaptchaCode(generateCaptchaCode());
     };
@@ -129,6 +146,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
             email: replyEmail.trim(),
             homePage: replyHomePage.trim() || undefined,
             title: replyText.trim(),
+            attachment: replyAttachment ?? undefined,
         });
 
         resetReplyForm();
@@ -301,9 +319,43 @@ export const InputComment: React.FC<InputCommentProps> = ({
             </div>
         </div>
     ) : (
-        <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800">
-            {comment.title}
-        </p>
+        <div className="space-y-2.5">
+            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800">
+                {comment.title}
+            </p>
+            {comment.attachment &&
+                (isImageAttachment(comment.attachment) ? (
+                    <button
+                        type="button"
+                        onClick={() => setIsLightboxOpen(true)}
+                        className="group relative inline-block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
+                    >
+                        <img
+                            src={comment.attachment.data}
+                            alt={comment.attachment.name}
+                            className="max-h-40 max-w-60 object-contain transition duration-200 group-hover:scale-[1.02]"
+                        />
+                        <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100">
+                            <ZoomIn className="h-3 w-3" />
+                            View
+                        </span>
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => setIsLightboxOpen(true)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+                    >
+                        <FileText className="h-4 w-4 text-slate-500" />
+                        <span className="max-w-56 truncate font-medium">
+                            {comment.attachment.name}
+                        </span>
+                        <span className="text-slate-400">
+                            ({formatFileSize(comment.attachment.size)})
+                        </span>
+                    </button>
+                ))}
+        </div>
     );
 
     const cascadingChildren = hasChildren ? (
@@ -447,6 +499,14 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                 </p>
                             )}
                         </div>
+
+                        <AttachmentDropzone
+                            attachment={replyAttachment}
+                            error={replyAttachmentError}
+                            onChange={setReplyAttachment}
+                            onError={setReplyAttachmentError}
+                            compact
+                        />
 
                         <div className="flex flex-wrap items-end justify-between gap-3">
                             <div>
@@ -597,6 +657,13 @@ export const InputComment: React.FC<InputCommentProps> = ({
                         </td>
                     </tr>
                 )}
+
+                {isLightboxOpen && comment.attachment && (
+                    <AttachmentLightbox
+                        attachment={comment.attachment}
+                        onClose={() => setIsLightboxOpen(false)}
+                    />
+                )}
             </>
         );
     }
@@ -648,6 +715,13 @@ export const InputComment: React.FC<InputCommentProps> = ({
                     <div className="px-1 pt-4 pb-5">{commentBody}</div>
                     {cascadingChildren}
                 </>
+            )}
+
+            {isLightboxOpen && comment.attachment && (
+                <AttachmentLightbox
+                    attachment={comment.attachment}
+                    onClose={() => setIsLightboxOpen(false)}
+                />
             )}
         </div>
     );

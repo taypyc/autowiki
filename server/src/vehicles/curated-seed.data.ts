@@ -46,6 +46,26 @@ export interface CuratedVehicleSeed {
     };
 }
 
+const VW_MAKE = {
+    slug: 'volkswagen',
+    name: 'Volkswagen',
+    country: 'Germany',
+    foundedYear: 1937,
+    summary: 'German automaker based in Wolfsburg.',
+    wikidataQid: 'Q246',
+    wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen',
+};
+
+const GOLF_MODEL = {
+    slug: 'golf',
+    name: 'Golf',
+    bodyStyle: 'Hatchback',
+    segment: 'C-segment',
+    summary: 'Compact hatchback produced since 1974.',
+    wikidataQid: 'Q247',
+    wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen_Golf',
+};
+
 export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
     {
         make: {
@@ -53,8 +73,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Toyota',
             country: 'Japan',
             foundedYear: 1937,
-            summary:
-                'Japanese multinational automotive manufacturer headquartered in Toyota City, Aichi, known for global mass-market reliability and hybrid powertrains.',
+            summary: 'Japanese automaker headquartered in Toyota City.',
             wikidataQid: 'Q53268',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Toyota',
         },
@@ -62,9 +81,8 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             slug: 'corolla',
             name: 'Corolla',
             bodyStyle: 'Hatchback / Sedan',
-            segment: 'Compact (C-segment)',
-            summary:
-                'Series of compact cars manufactured by Toyota since 1966 and the best-selling automotive nameplate in history.',
+            segment: 'C-segment',
+            summary: 'Compact car line produced by Toyota since 1966.',
             wikidataQid: 'Q243543',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Toyota_Corolla',
         },
@@ -78,9 +96,9 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 103,
             co2Gkm: 102,
             summary:
-                'Built on the Toyota New Global Architecture (TNGA-C) platform, the E210 Corolla introduced multi-link rear suspension and fifth-generation self-charging hybrid powertrains across global markets.',
+                'Built on the TNGA-C platform with multi-link rear suspension and 1.8L/2.0L hybrid powertrains.',
             specs: {
-                engine: '1.8L / 2.0L I4 Atkinson-cycle Hybrid',
+                engine: '1.8L / 2.0L I4 Hybrid',
                 displacementCc: 1798,
                 horsepower: 138,
                 torqueNm: 142,
@@ -90,39 +108,19 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 curbWeightKg: 1370,
                 lengthMm: 4370,
                 wheelbaseMm: 2640,
-                platform: 'TNGA-C (GA-C)',
+                platform: 'TNGA-C',
                 assembly: 'Japan, UK, Turkey, USA',
             },
             wikidataQid: 'Q54869214',
-            wikipediaUrl:
-                'https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Toyota_Corolla_(E210)',
             source: 'wikidata+epa+eea',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); emissions & fuel figures from EPA/EEA open data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EPA/EEA.',
         },
     },
     {
-        make: {
-            slug: 'volkswagen',
-            name: 'Volkswagen',
-            country: 'Germany',
-            foundedYear: 1937,
-            summary:
-                'German motor vehicle manufacturer headquartered in Wolfsburg, flagship brand of the Volkswagen Group.',
-            wikidataQid: 'Q246',
-            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen',
-        },
-        model: {
-            slug: 'golf',
-            name: 'Golf',
-            bodyStyle: 'Hatchback',
-            segment: 'Compact (C-segment)',
-            summary:
-                'Iconic European compact hatchback produced by Volkswagen since 1974 across eight generations.',
-            wikidataQid: 'Q247',
-            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen_Golf',
-        },
+        make: VW_MAKE,
+        model: GOLF_MODEL,
         generation: {
             slug: 'volkswagen-golf-mk7',
             name: 'Mk7 (5G)',
@@ -133,9 +131,9 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 110,
             co2Gkm: 119,
             summary:
-                'First Golf built on the modular MQB platform, shedding up to 100 kg over the Mk6 while offering TSI petrol, TDI diesel, GTE plug-in hybrid, and e-Golf electric variants.',
+                'First Golf on the MQB platform, lighter than the Mk6 with TSI, TDI, GTE, and e-Golf variants.',
             specs: {
-                engine: '1.4L / 1.5L TSI Turbocharged I4',
+                engine: '1.4L / 1.5L TSI I4',
                 displacementCc: 1498,
                 horsepower: 148,
                 torqueNm: 250,
@@ -145,39 +143,19 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 curbWeightKg: 1280,
                 lengthMm: 4255,
                 wheelbaseMm: 2637,
-                platform: 'VW Group MQB',
-                assembly: 'Wolfsburg & Zwickau (Germany), Puebla (Mexico)',
+                platform: 'MQB',
+                assembly: 'Germany, Mexico',
             },
             wikidataQid: 'Q1584785',
-            wikipediaUrl:
-                'https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk7',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk7',
             source: 'wikidata+eea',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); EU CO2 specs from EEA open data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EEA.',
         },
     },
     {
-        make: {
-            slug: 'volkswagen',
-            name: 'Volkswagen',
-            country: 'Germany',
-            foundedYear: 1937,
-            summary:
-                'German motor vehicle manufacturer headquartered in Wolfsburg, flagship brand of the Volkswagen Group.',
-            wikidataQid: 'Q246',
-            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen',
-        },
-        model: {
-            slug: 'golf',
-            name: 'Golf',
-            bodyStyle: 'Hatchback',
-            segment: 'Compact (C-segment)',
-            summary:
-                'Iconic European compact hatchback produced by Volkswagen since 1974 across eight generations.',
-            wikidataQid: 'Q247',
-            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen_Golf',
-        },
+        make: VW_MAKE,
+        model: GOLF_MODEL,
         generation: {
             slug: 'volkswagen-golf-mk8',
             name: 'Mk8 (CD)',
@@ -188,7 +166,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 110,
             co2Gkm: 121,
             summary:
-                'Built on the updated MQB Evo architecture with 48V eTSI mild-hybrid powertrains, digital cockpit instrumentation, and Car2X local hazard communication.',
+                'Built on MQB Evo with 48V eTSI mild-hybrid options and a digital cockpit.',
             specs: {
                 engine: '1.5L eTSI 48V Mild Hybrid I4',
                 displacementCc: 1498,
@@ -199,16 +177,14 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 curbWeightKg: 1340,
                 lengthMm: 4284,
                 wheelbaseMm: 2636,
-                platform: 'VW Group MQB Evo',
+                platform: 'MQB Evo',
                 assembly: 'Wolfsburg, Germany',
             },
             wikidataQid: 'Q64747255',
-            wikipediaUrl:
-                'https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk8',
+            wikipediaUrl: 'https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk8',
             source: 'wikidata+eea',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); EU CO2 specs from EEA open data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EEA.',
         },
     },
     {
@@ -217,8 +193,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Porsche',
             country: 'Germany',
             foundedYear: 1931,
-            summary:
-                'German high-performance sports car, SUV, and sedan manufacturer headquartered in Stuttgart.',
+            summary: 'German sports car manufacturer based in Stuttgart.',
             wikidataQid: 'Q40993',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Porsche',
         },
@@ -227,8 +202,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: '911',
             bodyStyle: 'Coupe / Cabriolet',
             segment: 'Sports car',
-            summary:
-                'Rear-engined flat-six sports car continuously produced by Porsche since 1964.',
+            summary: 'Rear-engined flat-six sports car built since 1964.',
             wikidataQid: 'Q185697',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Porsche_911',
         },
@@ -242,9 +216,9 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 283,
             co2Gkm: 233,
             summary:
-                'The 992 generation adopted a wider aluminum-intensive body across all Carrera variants, an 8-speed PDK dual-clutch transmission, and later introduced T-Hybrid electrification in the 992.2 GTS.',
+                'Wider aluminum-heavy body across all Carrera trims, 8-speed PDK, and T-Hybrid added on the 992.2 GTS.',
             specs: {
-                engine: '3.0L Twin-Turbocharged Flat-6',
+                engine: '3.0L Twin-Turbo Flat-6',
                 displacementCc: 2981,
                 horsepower: 379,
                 torqueNm: 450,
@@ -254,15 +228,14 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 curbWeightKg: 1505,
                 lengthMm: 4519,
                 wheelbaseMm: 2450,
-                platform: 'Porsche MMB',
+                platform: 'MMB',
                 assembly: 'Stuttgart-Zuffenhausen, Germany',
             },
             wikidataQid: 'Q59277952',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Porsche_992',
             source: 'wikidata+epa+eea',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); specs from EPA/EEA open data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EPA/EEA.',
         },
     },
     {
@@ -271,8 +244,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Tesla',
             country: 'United States',
             foundedYear: 2003,
-            summary:
-                'American multinational automotive and clean energy company specializing in battery electric vehicles and energy storage.',
+            summary: 'US electric vehicle and energy company.',
             wikidataQid: 'Q478214',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Tesla,_Inc.',
         },
@@ -280,9 +252,8 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             slug: 'model-3',
             name: 'Model 3',
             bodyStyle: 'Sedan',
-            segment: 'Compact Executive EV',
-            summary:
-                'Battery-electric four-door fastback sedan introduced in 2017 and one of the highest-volume electric cars globally.',
+            segment: 'Compact EV',
+            summary: 'Four-door electric sedan introduced in 2017.',
             wikidataQid: 'Q7703007',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Tesla_Model_3',
         },
@@ -296,13 +267,13 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 208,
             co2Gkm: 0,
             summary:
-                'Aerodynamically revised Model 3 achieving a 0.219 drag coefficient, improved acoustic glass, retuned frequency-selective dampers, and stalkless steering wheel controls.',
+                'Updated Model 3 with 0.219 Cd aero, acoustic glass, revised dampers, and stalkless controls.',
             specs: {
-                engine: 'Permanent Magnet Synchronous Motor (RWD / Dual Motor AWD)',
+                engine: 'Permanent Magnet Motor (RWD / Dual Motor AWD)',
                 horsepower: 279,
                 torqueNm: 420,
                 transmission: '1-speed direct drive',
-                drivetrain: 'RWD / Dual-Motor AWD',
+                drivetrain: 'RWD / AWD',
                 batteryKwh: 60,
                 rangeKm: 513,
                 curbWeightKg: 1765,
@@ -314,8 +285,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Tesla_Model_3',
             source: 'wikidata+open-ev-data+epa',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); EV battery/range metrics aligned with Open EV Data & EPA open data.',
+            attributionText: 'Wikidata (CC0), Open EV Data, EPA.',
         },
     },
     {
@@ -324,8 +294,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Hyundai',
             country: 'South Korea',
             foundedYear: 1967,
-            summary:
-                'South Korean multinational automotive manufacturer headquartered in Seoul and core member of Hyundai Motor Group.',
+            summary: 'South Korean automaker headquartered in Seoul.',
             wikidataQid: 'Q55931',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Hyundai_Motor_Company',
         },
@@ -333,9 +302,8 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             slug: 'ioniq-5',
             name: 'IONIQ 5',
             bodyStyle: 'Crossover SUV',
-            segment: 'Compact Crossover EV',
-            summary:
-                'Dedicated battery-electric compact crossover built on the 800-volt E-GMP platform with retro-futuristic Parametric Pixel styling.',
+            segment: 'Compact EV',
+            summary: 'Electric crossover built on the 800V E-GMP platform.',
             wikidataQid: 'Q97446376',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Hyundai_Ioniq_5',
         },
@@ -349,9 +317,9 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 168,
             co2Gkm: 0,
             summary:
-                'First production model on the Hyundai-Kia E-GMP architecture, with 800V DC fast charging (10-80% in ~18 min), V2L power export, and a 3,000 mm flat-floor wheelbase.',
+                'First E-GMP production car, with 800V fast charging (10-80% in ~18 min), V2L output, and a 3,000 mm wheelbase.',
             specs: {
-                engine: 'Single Rear / Dual Motor Permanent Magnet',
+                engine: 'Single Rear / Dual Motor',
                 horsepower: 225,
                 torqueNm: 350,
                 transmission: '1-speed direct drive',
@@ -361,15 +329,14 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 curbWeightKg: 1985,
                 lengthMm: 4635,
                 wheelbaseMm: 3000,
-                platform: 'Hyundai-Kia E-GMP',
-                assembly: 'Ulsan (South Korea), Indonesia, USA',
+                platform: 'E-GMP',
+                assembly: 'South Korea, Indonesia, USA',
             },
             wikidataQid: 'Q105641432',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Hyundai_Ioniq_5',
             source: 'wikidata+open-ev-data+epa',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); EV charging & range data from Open EV Data / EPA.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), Open EV Data / EPA.',
         },
     },
     {
@@ -378,8 +345,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Honda',
             country: 'Japan',
             foundedYear: 1948,
-            summary:
-                'Japanese multinational conglomerate known globally for automobiles, motorcycles, and power equipment.',
+            summary: 'Japanese manufacturer of cars, motorcycles, and engines.',
             wikidataQid: 'Q9584',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Honda',
         },
@@ -387,9 +353,8 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             slug: 'civic',
             name: 'Civic',
             bodyStyle: 'Sedan / Hatchback',
-            segment: 'Compact (C-segment)',
-            summary:
-                'Long-running compact car line produced by Honda since 1972, spanning economy hybrids to the Type R hot hatch.',
+            segment: 'C-segment',
+            summary: 'Compact car produced by Honda since 1972.',
             wikidataQid: 'Q216747',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Honda_Civic',
         },
@@ -403,19 +368,19 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 135,
             co2Gkm: 108,
             summary:
-                'The eleventh-generation Civic returned to cleaner, horizontal interior ergonomics with a honeycomb dash mesh and introduced Honda e:HEV two-motor hybrid propulsion across Europe and North America.',
+                'Cleaner interior layout with the 2.0L e:HEV two-motor hybrid powertrain across Europe and North America.',
             specs: {
-                engine: '2.0L e:HEV Two-Motor Hybrid I4',
+                engine: '2.0L e:HEV Hybrid I4',
                 displacementCc: 1993,
                 horsepower: 181,
                 torqueNm: 315,
-                transmission: 'e-CVT (direct-drive clutch)',
+                transmission: 'e-CVT',
                 drivetrain: 'FWD',
                 mpgCombined: 49,
                 curbWeightKg: 1455,
                 lengthMm: 4551,
                 wheelbaseMm: 2735,
-                platform: 'Honda Architecture (HA)',
+                platform: 'Honda Architecture',
                 assembly: 'Japan, Canada, USA, Thailand',
             },
             wikidataQid: 'Q106642466',
@@ -423,8 +388,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
                 'https://en.wikipedia.org/wiki/Honda_Civic_(eleventh_generation)',
             source: 'wikidata+epa+eea',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); specs from EPA/EEA open data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EPA/EEA.',
         },
     },
     {
@@ -433,8 +397,7 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             name: 'Ford',
             country: 'United States',
             foundedYear: 1903,
-            summary:
-                'American multinational automobile manufacturer headquartered in Dearborn, Michigan.',
+            summary: 'US automaker based in Dearborn, Michigan.',
             wikidataQid: 'Q44294',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Ford_Motor_Company',
         },
@@ -442,9 +405,8 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             slug: 'mustang',
             name: 'Mustang',
             bodyStyle: 'Coupe / Convertible',
-            segment: 'Pony / Sports car',
-            summary:
-                'Iconic American front-engine, rear-wheel-drive sports car continuously produced since 1964.',
+            segment: 'Sports car',
+            summary: 'Front-engine, rear-wheel-drive coupe built since 1964.',
             wikidataQid: 'Q183476',
             wikipediaUrl: 'https://en.wikipedia.org/wiki/Ford_Mustang',
         },
@@ -458,28 +420,27 @@ export const CURATED_OPEN_VEHICLES: CuratedVehicleSeed[] = [
             powerKw: 358,
             co2Gkm: 279,
             summary:
-                'Evolution of the rear-wheel-drive pony car keeping the naturally aspirated 5.0L Coyote V8 with dual throttle bodies alongside an updated 2.3L EcoBoost and an electronic drift brake.',
+                'Keeps the 5.0L Coyote V8 with dual throttle bodies alongside the 2.3L EcoBoost.',
             specs: {
-                engine: '5.0L Coyote Gen-4 Naturally Aspirated V8',
+                engine: '5.0L Coyote V8',
                 displacementCc: 5038,
                 horsepower: 480,
                 torqueNm: 563,
-                transmission: '6-speed Getrag/Tremec manual / 10-speed auto',
+                transmission: '6-speed manual / 10-speed auto',
                 drivetrain: 'RWD',
                 mpgCombined: 18,
                 curbWeightKg: 1738,
                 lengthMm: 4811,
                 wheelbaseMm: 2718,
-                platform: 'Ford D2C / S650',
-                assembly: 'Flat Rock Assembly Plant, Michigan, USA',
+                platform: 'S650',
+                assembly: 'Flat Rock, Michigan, USA',
             },
             wikidataQid: 'Q113987616',
             wikipediaUrl:
                 'https://en.wikipedia.org/wiki/Ford_Mustang_(seventh_generation)',
             source: 'wikidata+epa+nhtsa',
             sourceLicense: 'CC0 / CC BY-SA 4.0',
-            attributionText:
-                'Structured identifiers from Wikidata (CC0); summary adapted from Wikipedia (CC BY-SA 4.0); specs from US EPA & NHTSA public domain data.',
+            attributionText: 'Wikidata (CC0), Wikipedia (CC BY-SA 4.0), EPA/NHTSA.',
         },
     },
 ];

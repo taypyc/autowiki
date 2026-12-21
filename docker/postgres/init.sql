@@ -83,6 +83,10 @@ CREATE TABLE IF NOT EXISTS comments (
     home_page TEXT NULL,
     title TEXT NOT NULL,
     votes INTEGER NOT NULL DEFAULT 0,
+    attachment_name VARCHAR(255) NULL,
+    attachment_type VARCHAR(64) NULL,
+    attachment_size INTEGER NULL,
+    attachment_data TEXT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

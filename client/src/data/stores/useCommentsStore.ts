@@ -1,6 +1,8 @@
 import create from 'zustand';
 import { toast } from 'sonner';
 
+import { CommentAttachment } from '@/data/attachments';
+
 export type CommentEntityType = 'global' | 'make' | 'model' | 'generation';
 
 export interface Comment {
@@ -13,6 +15,7 @@ export interface Comment {
     title: string;
     createdAt: number;
     votes: number;
+    attachment?: CommentAttachment;
     replies: Comment[];
 }
 
@@ -24,6 +27,7 @@ export interface CreateCommentPayload {
     parentId?: string;
     entityType?: CommentEntityType;
     entityId?: string;
+    attachment?: CommentAttachment;
 }
 
 interface CommentsStore {
@@ -168,6 +172,7 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
                     author: trimmedAuthor,
                     email: trimmedEmail,
                     homePage: payload.homePage?.trim() || undefined,
+                    attachment: payload.attachment,
                 }),
             });
             if (!res.ok) throw new Error(await parseError(res));

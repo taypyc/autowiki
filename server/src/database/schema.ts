@@ -156,6 +156,10 @@ export const comments = pgTable(
         homePage: text('home_page'),
         title: text('title').notNull(),
         votes: integer('votes').notNull().default(0),
+        attachmentName: varchar('attachment_name', { length: 255 }),
+        attachmentType: varchar('attachment_type', { length: 64 }),
+        attachmentSize: integer('attachment_size'),
+        attachmentData: text('attachment_data'),
         createdAt: timestamp('created_at', { withTimezone: true })
             .notNull()
             .defaultNow(),

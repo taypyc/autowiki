@@ -8,6 +8,8 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service';
 import { CommentEntityType, CommentRow, comments } from '../database/schema';
 import {
+    AttachmentMimeType,
+    CommentAttachment,
     CommentNode,
     CreateCommentDto,
     UpdateCommentDto,
@@ -24,6 +26,13 @@ const VALID_ENTITY_TYPES: readonly CommentEntityType[] = [
     'model',
     'generation',
 ];
+const ALLOWED_IMAGE_TYPES: readonly AttachmentMimeType[] = [
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+];
+const MAX_TEXT_BYTES = 100 * 1024;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const isValidHttpUrl = (raw: string): boolean => {
     try {
@@ -32,6 +41,60 @@ const isValidHttpUrl = (raw: string): boolean => {
     } catch {
         return false;
     }
+};
+
+const validateAttachment = (
+    raw?: CommentAttachment
+): CommentAttachment | null => {
+    if (!raw) return null;
+
+    const name = raw.name?.trim();
+    const type = raw.type;
+    const data = raw.data;
+
+    if (!name || !type || typeof data !== 'string' || !data) {
+        throw new BadRequestException('Invalid attachment payload.');
+    }
+
+    if (type === 'text/plain') {
+        if (!name.toLowerCase().endsWith('.txt')) {
+            throw new BadRequestException('Text files must have a .txt extension.');
+        }
+        const byteSize = Buffer.byteLength(data, 'utf8');
+        if (byteSize > MAX_TEXT_BYTES) {
+            throw new BadRequestException('Text file must not exceed 100 KB.');
+        }
+        return {
+            name: name.slice(0, 255),
+            type,
+            size: byteSize,
+            data,
+        };
+    }
+
+    if (ALLOWED_IMAGE_TYPES.includes(type)) {
+        const prefix = `data:${type};base64,`;
+        if (!data.startsWith(prefix)) {
+            throw new BadRequestException(
+                'Image attachment must be a valid JPG, PNG, or GIF data URL.'
+            );
+        }
+        const base64Body = data.slice(prefix.length);
+        const byteSize = Buffer.from(base64Body, 'base64').byteLength;
+        if (byteSize === 0 || byteSize > MAX_IMAGE_BYTES) {
+            throw new BadRequestException('Image attachment size is invalid.');
+        }
+        return {
+            name: name.slice(0, 255),
+            type,
+            size: byteSize,
+            data,
+        };
+    }
+
+    throw new BadRequestException(
+        'Only JPG, GIF, PNG images and TXT files are allowed.'
+    );
 };
 
 const toNode = (row: CommentRow): CommentNode => ({
@@ -44,6 +107,18 @@ const toNode = (row: CommentRow): CommentNode => ({
     title: row.title,
     createdAt: row.createdAt.getTime(),
     votes: row.votes,
+    attachment:
+        row.attachmentName &&
+        row.attachmentType &&
+        row.attachmentData &&
+        row.attachmentSize !== null
+            ? {
+                  name: row.attachmentName,
+                  type: row.attachmentType as AttachmentMimeType,
+                  size: row.attachmentSize,
+                  data: row.attachmentData,
+              }
+            : undefined,
     replies: [],
 });
 
@@ -127,6 +202,8 @@ export class CommentsService {
             throw new BadRequestException('Text is required.');
         }
 
+        const attachment = validateAttachment(dto.attachment);
+
         if (parentId) {
             const [parent] = await this.database.db
                 .select({
@@ -168,6 +245,10 @@ export class CommentsService {
                 email,
                 homePage,
                 title,
+                attachmentName: attachment?.name ?? null,
+                attachmentType: attachment?.type ?? null,
+                attachmentSize: attachment?.size ?? null,
+                attachmentData: attachment?.data ?? null,
             })
             .returning();
 

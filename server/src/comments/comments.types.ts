@@ -1,5 +1,18 @@
 import { CommentEntityType } from '../database/schema';
 
+export type AttachmentMimeType =
+    | 'image/jpeg'
+    | 'image/png'
+    | 'image/gif'
+    | 'text/plain';
+
+export interface CommentAttachment {
+    name: string;
+    type: AttachmentMimeType;
+    size: number;
+    data: string;
+}
+
 export interface CreateCommentDto {
     title: string;
     author: string;
@@ -8,6 +21,7 @@ export interface CreateCommentDto {
     parentId?: string;
     entityType?: CommentEntityType;
     entityId?: string;
+    attachment?: CommentAttachment;
 }
 
 export interface UpdateCommentDto {
@@ -28,5 +42,6 @@ export interface CommentNode {
     title: string;
     createdAt: number;
     votes: number;
+    attachment?: CommentAttachment;
     replies: CommentNode[];
 }
