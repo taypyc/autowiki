@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@layer base {
+  ::selection {
+    @apply bg-stone-700 text-white;
+  }
+}
+
 @theme {
   --font-primary: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --animate-lightbox-fade: lightbox-fade-in 180ms ease-out forwards;
