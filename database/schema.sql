@@ -5,7 +5,7 @@ CREATE SCHEMA IF NOT EXISTS `autowiki_db`
 USE `autowiki_db`;
 
 CREATE TABLE IF NOT EXISTS `makes` (
-    `id` CHAR(36) NOT NULL COMMENT 'UUID v4',
+    `id` CHAR(36) NOT NULL,
     `slug` VARCHAR(120) NOT NULL,
     `name` VARCHAR(120) NOT NULL,
     `country` VARCHAR(100) NULL DEFAULT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `makes` (
   COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `models` (
-    `id` CHAR(36) NOT NULL COMMENT 'UUID v4',
+    `id` CHAR(36) NOT NULL,
     `make_id` CHAR(36) NOT NULL,
     `slug` VARCHAR(160) NOT NULL,
     `name` VARCHAR(160) NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `models` (
   COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `generations` (
-    `id` CHAR(36) NOT NULL COMMENT 'UUID v4',
+    `id` CHAR(36) NOT NULL,
     `model_id` CHAR(36) NOT NULL,
     `slug` VARCHAR(200) NOT NULL,
     `name` VARCHAR(200) NOT NULL,
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `generations` (
   COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `vehicle_media` (
-    `id` CHAR(36) NOT NULL COMMENT 'UUID v4',
+    `id` CHAR(36) NOT NULL,
     `generation_id` CHAR(36) NOT NULL,
     `image_url` TEXT NOT NULL,
     `thumb_url` TEXT NULL DEFAULT NULL,
@@ -106,15 +106,19 @@ CREATE TABLE IF NOT EXISTS `vehicle_media` (
   COLLATE = utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `comments` (
-    `id` CHAR(36) NOT NULL COMMENT 'UUID v4',
+    `id` CHAR(36) NOT NULL,
     `entity_type` VARCHAR(32) NOT NULL DEFAULT 'global',
     `entity_id` CHAR(36) NULL DEFAULT NULL,
-    `parent_id` CHAR(36) NULL DEFAULT NULL COMMENT 'Self-referencing parent comment UUID',
+    `parent_id` CHAR(36) NULL DEFAULT NULL,
     `author` VARCHAR(100) NOT NULL,
     `email` VARCHAR(255) NOT NULL,
     `home_page` TEXT NULL DEFAULT NULL,
     `title` TEXT NOT NULL,
     `votes` INT NOT NULL DEFAULT 0,
+    `attachment_name` VARCHAR(255) NULL DEFAULT NULL,
+    `attachment_type` VARCHAR(64) NULL DEFAULT NULL,
+    `attachment_size` INT NULL DEFAULT NULL,
+    `attachment_data` MEDIUMTEXT NULL DEFAULT NULL,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     INDEX `idx_comments_parent_id` (`parent_id` ASC),

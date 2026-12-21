@@ -31,6 +31,9 @@ export class VehiclesService implements OnModuleInit {
     constructor(private readonly database: DatabaseService) {}
 
     async onModuleInit(): Promise<void> {
+        if (process.env.VERCEL) {
+            return;
+        }
         await this.seedCuratedIfEmpty();
     }
 

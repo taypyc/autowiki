@@ -17,11 +17,23 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
             process.env.DATABASE_URL ||
             'postgresql://autowiki_user:autowiki_pass@localhost:5432/autowiki_db';
 
-        this.pool = new Pool({ connectionString });
+        this.pool = new Pool({
+            connectionString,
+            max: process.env.VERCEL ? 3 : 10,
+            idleTimeoutMillis: 10000,
+            connectionTimeoutMillis: 10000,
+        });
+        this.pool.on('error', (err) => {
+            console.error('Postgres pool error:', err.message);
+        });
         this.db = drizzle(this.pool, { schema });
     }
 
     async onModuleInit(): Promise<void> {
+        if (process.env.VERCEL) {
+            return;
+        }
+
         await this.db.execute(sql`CREATE EXTENSION IF NOT EXISTS pgcrypto;`);
 
         await this.db.execute(sql`
@@ -130,6 +142,10 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
                 home_page TEXT NULL,
                 title TEXT NOT NULL,
                 votes INTEGER NOT NULL DEFAULT 0,
+                attachment_name VARCHAR(255) NULL,
+                attachment_type VARCHAR(64) NULL,
+                attachment_size INTEGER NULL,
+                attachment_data TEXT NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
         `);
@@ -139,6 +155,18 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         `);
         await this.db.execute(sql`
             ALTER TABLE comments ADD COLUMN IF NOT EXISTS entity_id UUID NULL;
+        `);
+        await this.db.execute(sql`
+            ALTER TABLE comments ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255) NULL;
+        `);
+        await this.db.execute(sql`
+            ALTER TABLE comments ADD COLUMN IF NOT EXISTS attachment_type VARCHAR(64) NULL;
+        `);
+        await this.db.execute(sql`
+            ALTER TABLE comments ADD COLUMN IF NOT EXISTS attachment_size INTEGER NULL;
+        `);
+        await this.db.execute(sql`
+            ALTER TABLE comments ADD COLUMN IF NOT EXISTS attachment_data TEXT NULL;
         `);
 
         await this.db.execute(sql`
