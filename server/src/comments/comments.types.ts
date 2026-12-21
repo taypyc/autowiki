@@ -26,6 +26,7 @@ export interface CreateCommentDto {
 
 export interface UpdateCommentDto {
     title: string;
+    attachment?: CommentAttachment | null;
 }
 
 export interface VoteCommentDto {

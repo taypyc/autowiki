@@ -341,9 +341,21 @@ export class CommentsService {
             throw new BadRequestException('Text is required.');
         }
 
+        const updates: Partial<typeof comments.$inferInsert> = { title };
+        if (dto.attachment !== undefined) {
+            const attachment =
+                dto.attachment === null
+                    ? null
+                    : validateAttachment(dto.attachment);
+            updates.attachmentName = attachment?.name ?? null;
+            updates.attachmentType = attachment?.type ?? null;
+            updates.attachmentSize = attachment?.size ?? null;
+            updates.attachmentData = attachment?.data ?? null;
+        }
+
         const [updated] = await this.database.db
             .update(comments)
-            .set({ title })
+            .set(updates)
             .where(eq(comments.id, id))
             .returning();
 
