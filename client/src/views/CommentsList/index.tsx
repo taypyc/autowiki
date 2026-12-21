@@ -46,6 +46,14 @@ export const CommentsList: React.FC<CommentsListProps> = ({
         fetchComments(entityType, entityId);
     }, [fetchComments, entityType, entityId]);
 
+    useEffect(() => {
+        if (isLoading || !comments.length) return;
+        const hash = window.location.hash;
+        if (!hash.startsWith('#comment-')) return;
+        const target = document.getElementById(hash.slice(1));
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, [isLoading, comments.length]);
+
     const [sortField, setSortField] = useState<SortField>('createdAt');
     const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 

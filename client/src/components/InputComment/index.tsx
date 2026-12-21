@@ -167,12 +167,32 @@ export const InputComment: React.FC<InputCommentProps> = ({
 
     const hasChildren = comment.replies.length > 0 || isReplying;
 
+    const handleCopyPermalink = async (
+        evt: React.MouseEvent<HTMLAnchorElement>
+    ) => {
+        evt.preventDefault();
+        const hash = `#comment-${comment.id}`;
+        const url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+        window.history.replaceState(null, '', hash);
+        document
+            .getElementById(`comment-${comment.id}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        try {
+            await navigator.clipboard.writeText(url);
+            toast.success('Permalink copied');
+        } catch {
+            toast.error('Failed to copy permalink');
+        }
+    };
+
     const actionButtons = (
         <div className="flex items-center gap-1.5 text-slate-400">
             <a
                 href={`#comment-${comment.id}`}
-                title="Permalink"
-                aria-label="Permalink"
+                onClick={handleCopyPermalink}
+                title="Copy permalink"
+                aria-label="Copy permalink"
                 className="rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
             >
                 <Hash className="h-4 w-4" strokeWidth={1.8} />
@@ -641,7 +661,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
             <>
                 <tr
                     id={`comment-${comment.id}`}
-                    className="border-t border-slate-200 align-top transition hover:bg-slate-50/60"
+                    className="scroll-mt-6 border-t border-slate-200 align-top transition target:bg-sky-50/70 hover:bg-slate-50/60"
                 >
                     <td className="p-3 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
@@ -709,7 +729,10 @@ export const InputComment: React.FC<InputCommentProps> = ({
     }
 
     return (
-        <div id={`comment-${comment.id}`} className="w-full">
+        <div
+            id={`comment-${comment.id}`}
+            className="w-full scroll-mt-6 target:rounded target:ring-2 target:ring-sky-300"
+        >
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs bg-[#f4f6fa] px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-3">
                     <div
