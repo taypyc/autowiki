@@ -90,6 +90,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         id={`${idPrefix}-author`}
                         name="author"
                         type="text"
+                        autoComplete="username"
                         required
                         value={author}
                         onChange={(evt) => {
@@ -115,6 +116,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         id={`${idPrefix}-email`}
                         name="email"
                         type="email"
+                        autoComplete="email"
                         required
                         value={email}
                         onChange={(evt) => {
@@ -140,6 +142,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         id={`${idPrefix}-homepage`}
                         name="homePage"
                         type="url"
+                        autoComplete="url"
                         value={homePage}
                         onChange={(evt) => {
                             setHomePage(evt.target.value);
@@ -155,14 +158,18 @@ export const CommentForm: React.FC<CommentFormProps> = ({
             </div>
 
             <div>
-                <label
-                    htmlFor={`${idPrefix}-comment`}
+                <span
+                    id={`${idPrefix}-comment-label`}
+                    onClick={() =>
+                        document.getElementById(`${idPrefix}-comment`)?.focus()
+                    }
                     className="mb-1 block text-xs font-medium text-slate-600"
                 >
                     Text <span className="text-rose-500">*</span>
-                </label>
+                </span>
                 <RichTextEditor
                     id={`${idPrefix}-comment`}
+                    ariaLabelledBy={`${idPrefix}-comment-label`}
                     value={text}
                     onChange={(nextHtml) => {
                         setText(nextHtml);

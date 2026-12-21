@@ -6,6 +6,7 @@ import { isValidHttpUrl } from '@/data/validation';
 
 interface RichTextEditorProps {
     id?: string;
+    ariaLabelledBy?: string;
     value: string;
     onChange: (html: string) => void;
     placeholder?: string;
@@ -284,6 +285,7 @@ const wrapSelection = (
 
 export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     id,
+    ariaLabelledBy,
     value,
     onChange,
     placeholder = 'Write a comment...',
@@ -664,6 +666,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     contentEditable
                     role="textbox"
                     aria-multiline="true"
+                    aria-labelledby={ariaLabelledBy}
                     suppressContentEditableWarning
                     onInput={emitChange}
                     onBlur={emitChange}

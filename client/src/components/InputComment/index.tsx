@@ -459,6 +459,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                     id={`reply-author-${comment.id}`}
                                     name="author"
                                     type="text"
+                                    autoComplete="username"
                                     required
                                     autoFocus
                                     value={replyAuthor}
@@ -490,6 +491,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                     id={`reply-email-${comment.id}`}
                                     name="email"
                                     type="email"
+                                    autoComplete="email"
                                     required
                                     value={replyEmail}
                                     onChange={(evt) => {
@@ -520,6 +522,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                     id={`reply-homepage-${comment.id}`}
                                     name="homePage"
                                     type="url"
+                                    autoComplete="url"
                                     value={replyHomePage}
                                     onChange={(evt) => {
                                         setReplyHomePage(evt.target.value);
@@ -542,14 +545,22 @@ export const InputComment: React.FC<InputCommentProps> = ({
 
                     <div className="space-y-3 px-1 pt-3 pb-4">
                         <div>
-                            <label
-                                htmlFor={`reply-comment-${comment.id}`}
+                            <span
+                                id={`reply-comment-label-${comment.id}`}
+                                onClick={() =>
+                                    document
+                                        .getElementById(
+                                            `reply-comment-${comment.id}`
+                                        )
+                                        ?.focus()
+                                }
                                 className="mb-1 block text-xs font-medium text-slate-600"
                             >
                                 Text <span className="text-rose-500">*</span>
-                            </label>
+                            </span>
                             <RichTextEditor
                                 id={`reply-comment-${comment.id}`}
+                                ariaLabelledBy={`reply-comment-label-${comment.id}`}
                                 value={replyText}
                                 onChange={(nextHtml) => {
                                     setReplyText(nextHtml);
