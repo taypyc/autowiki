@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { CommentAttachment } from '@/data/attachments';
 import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
 import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
+import { RichTextEditor } from '@/views/components/RichTextEditor';
 import {
     CommentFormErrors,
     generateCaptchaCode,
@@ -160,18 +161,14 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                 >
                     Text <span className="text-rose-500">*</span>
                 </label>
-                <textarea
+                <RichTextEditor
                     id={`${idPrefix}-comment`}
-                    name="comment"
-                    rows={3}
-                    required
                     value={text}
-                    onChange={(evt) => {
-                        setText(evt.target.value);
+                    onChange={(nextHtml) => {
+                        setText(nextHtml);
                         setErrors((prev) => ({ ...prev, text: undefined }));
                     }}
                     placeholder={placeholder}
-                    className="w-full resize-y rounded border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                 />
                 {errors.text && (
                     <p className="mt-1 text-xs text-rose-600">{errors.text}</p>

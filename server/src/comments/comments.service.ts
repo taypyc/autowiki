@@ -43,6 +43,86 @@ const isValidHttpUrl = (raw: string): boolean => {
     }
 };
 
+const escapeHtml = (text: string): string =>
+    text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+const escapeAttr = (text: string): string =>
+    escapeHtml(text).replace(/"/g, '&quot;');
+
+const readAttr = (attrs: string, name: string): string => {
+    const match = attrs.match(
+        new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
+    );
+    return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
+};
+
+const sanitizeCommentHtml = (raw: string): string => {
+    const tokenRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
+    const openStack: string[] = [];
+    let result = '';
+    let lastIndex = 0;
+
+    for (const match of raw.matchAll(tokenRegex)) {
+        const index = match.index ?? 0;
+        if (index > lastIndex) {
+            result += raw.slice(lastIndex, index);
+        }
+        lastIndex = index + match[0].length;
+
+        const isClosing = match[0].startsWith('</');
+        const tag = match[1].toLowerCase();
+        const rawAttrs = match[2] ?? '';
+
+        if (tag === 'code' || tag === 'i' || tag === 'strong') {
+            if (isClosing) {
+                const pos = openStack.lastIndexOf(tag);
+                if (pos >= 0) {
+                    while (openStack.length > pos) {
+                        result += `</${openStack.pop()}>`;
+                    }
+                }
+            } else {
+                openStack.push(tag);
+                result += `<${tag}>`;
+            }
+            continue;
+        }
+
+        if (tag === 'a') {
+            if (isClosing) {
+                const pos = openStack.lastIndexOf('a');
+                if (pos >= 0) {
+                    while (openStack.length > pos) {
+                        result += `</${openStack.pop()}>`;
+                    }
+                }
+            } else {
+                const href = readAttr(rawAttrs, 'href');
+                const title = readAttr(rawAttrs, 'title');
+                if (isValidHttpUrl(href)) {
+                    const attrs = [`href="${escapeAttr(href)}"`];
+                    if (title) attrs.push(`title="${escapeAttr(title)}"`);
+                    openStack.push('a');
+                    result += `<a ${attrs.join(' ')}>`;
+                }
+            }
+        }
+    }
+
+    if (lastIndex < raw.length) {
+        result += raw.slice(lastIndex);
+    }
+
+    while (openStack.length > 0) {
+        result += `</${openStack.pop()}>`;
+    }
+
+    return result.trim();
+};
+
 const validateAttachment = (
     raw?: CommentAttachment
 ): CommentAttachment | null => {
@@ -178,7 +258,7 @@ export class CommentsService {
     async create(dto: CreateCommentDto): Promise<CommentNode> {
         const author = dto.author?.trim() ?? '';
         const email = dto.email?.trim() ?? '';
-        const title = dto.title?.trim() ?? '';
+        const title = sanitizeCommentHtml(dto.title?.trim() ?? '');
         const homePage = dto.homePage?.trim() || null;
         const parentId = dto.parentId?.trim() || null;
 
@@ -256,7 +336,7 @@ export class CommentsService {
     }
 
     async update(id: string, dto: UpdateCommentDto): Promise<CommentNode> {
-        const title = dto.title?.trim() ?? '';
+        const title = sanitizeCommentHtml(dto.title?.trim() ?? '');
         if (!title) {
             throw new BadRequestException('Text is required.');
         }

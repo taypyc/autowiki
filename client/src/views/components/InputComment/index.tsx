@@ -19,9 +19,11 @@ import {
     formatFileSize,
     isImageAttachment,
 } from '@/data/attachments';
+import { sanitizeCommentHtml } from '@/data/html';
 import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
 import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
 import { AttachmentLightbox } from '@/views/components/AttachmentLightbox';
+import { RichTextEditor } from '@/views/components/RichTextEditor';
 import {
     CommentFormErrors,
     generateCaptchaCode,
@@ -286,13 +288,10 @@ export const InputComment: React.FC<InputCommentProps> = ({
 
     const commentBody = isEditMode ? (
         <div className="space-y-2">
-            <textarea
+            <RichTextEditor
                 id={`edit-comment-${comment.id}`}
-                name="comment"
-                rows={3}
                 value={value}
-                onChange={(evt) => setValue(evt.target.value)}
-                className="w-full resize-y rounded border border-slate-300 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 focus:border-slate-500 focus:outline-none"
+                onChange={setValue}
             />
             <div className="flex items-center justify-end gap-2">
                 <button
@@ -320,9 +319,14 @@ export const InputComment: React.FC<InputCommentProps> = ({
         </div>
     ) : (
         <div className="space-y-2.5">
-            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800">
-                {comment.title}
-            </p>
+            <div
+                className="rich-comment-content whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800"
+                dangerouslySetInnerHTML={{
+                    __html: sanitizeCommentHtml(comment.title, {
+                        forRender: true,
+                    }),
+                }}
+            />
             {comment.attachment &&
                 (isImageAttachment(comment.attachment) ? (
                     <button
@@ -477,21 +481,18 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             >
                                 Text <span className="text-rose-500">*</span>
                             </label>
-                            <textarea
+                            <RichTextEditor
                                 id={`reply-comment-${comment.id}`}
-                                name="comment"
-                                rows={3}
-                                required
                                 value={replyText}
-                                onChange={(evt) => {
-                                    setReplyText(evt.target.value);
+                                onChange={(nextHtml) => {
+                                    setReplyText(nextHtml);
                                     setReplyErrors((prev) => ({
                                         ...prev,
                                         text: undefined,
                                     }));
                                 }}
                                 placeholder={`Reply to ${comment.author}...`}
-                                className="w-full resize-y rounded border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                                minHeightClass="min-h-20"
                             />
                             {replyErrors.text && (
                                 <p className="mt-1 text-xs text-rose-600">

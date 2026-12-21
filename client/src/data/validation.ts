@@ -119,7 +119,8 @@ export const validateCommentForm = (
         errors.captcha = 'CAPTCHA does not match.';
     }
 
-    if (!values.text.trim()) {
+    const plainText = values.text.replace(/<[^>]*>/g, '').trim();
+    if (!plainText) {
         errors.text = 'Text is required.';
     }
 
