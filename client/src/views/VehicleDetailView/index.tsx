@@ -138,7 +138,7 @@ export const VehicleDetailView: React.FC = () => {
             </nav>
 
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_320px]">
-                <div className="min-w-0">
+                <div className="order-2 min-w-0 lg:order-1">
                     <div className="border-b border-stone-200 pb-4">
                         <h1 className="text-3xl font-bold tracking-tight text-stone-900">
                             {selectedVehicle.makeName}{' '}
@@ -212,7 +212,7 @@ export const VehicleDetailView: React.FC = () => {
                     />
                 </div>
 
-                <aside className="overflow-hidden rounded-md border border-stone-200 bg-white lg:sticky lg:top-16">
+                <aside className="order-1 overflow-hidden rounded-md border border-stone-200 bg-white lg:sticky lg:top-16 lg:order-2">
                     <div className="border-b border-stone-200 bg-stone-100/80 px-4 py-2.5 text-center">
                         <div className="text-sm font-bold text-stone-900">
                             {selectedVehicle.makeName}{' '}
