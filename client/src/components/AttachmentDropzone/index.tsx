@@ -8,7 +8,7 @@ import {
     isImageAttachment,
     processAttachmentFile,
 } from '@/data/attachments';
-import { AttachmentLightbox } from '@/views/components/AttachmentLightbox';
+import { AttachmentLightbox } from '@components/AttachmentLightbox';
 
 interface AttachmentDropzoneProps {
     attachment: CommentAttachment | null;

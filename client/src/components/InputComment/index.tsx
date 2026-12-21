@@ -6,6 +6,7 @@ import {
     CircleArrowUp,
     FileText,
     Hash,
+    Paperclip,
     Pencil,
     RefreshCw,
     Reply,
@@ -21,9 +22,10 @@ import {
 } from '@/data/attachments';
 import { sanitizeCommentHtml } from '@/data/html';
 import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
-import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
-import { AttachmentLightbox } from '@/views/components/AttachmentLightbox';
-import { RichTextEditor } from '@/views/components/RichTextEditor';
+import { AttachmentDropzone } from '@components/AttachmentDropzone';
+import { AttachmentLightbox } from '@components/AttachmentLightbox';
+import { Button } from '@components/Button';
+import { RichTextEditor } from '@components/RichTextEditor';
 import {
     CommentFormErrors,
     generateCaptchaCode,
@@ -36,7 +38,11 @@ interface InputCommentProps {
     depth?: number;
     asTableRow?: boolean;
     onReply: (payload: CreateCommentPayload) => void;
-    onEdited: (id: string, title: string) => void;
+    onEdited: (
+        id: string,
+        title: string,
+        attachment?: CommentAttachment | null
+    ) => void;
     onRemoved: (id: string) => void;
     onVote: (id: string, delta: 1 | -1) => void;
 }
@@ -82,8 +88,12 @@ export const InputComment: React.FC<InputCommentProps> = ({
     const [isBookmarked, setIsBookmarked] = useState(false);
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [value, setValue] = useState(comment.title);
+    const [editAttachment, setEditAttachment] =
+        useState<CommentAttachment | null>(comment.attachment ?? null);
+    const [editAttachmentError, setEditAttachmentError] = useState<
+        string | null
+    >(null);
 
-    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [replyAuthor, setReplyAuthor] = useState('');
     const [replyEmail, setReplyEmail] = useState('');
     const [replyHomePage, setReplyHomePage] = useState('');
@@ -224,6 +234,8 @@ export const InputComment: React.FC<InputCommentProps> = ({
                 aria-label="Edit"
                 onClick={() => {
                     setValue(comment.title);
+                    setEditAttachment(comment.attachment ?? null);
+                    setEditAttachmentError(null);
                     setIsEditMode((prev) => !prev);
                 }}
                 className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
@@ -293,72 +305,100 @@ export const InputComment: React.FC<InputCommentProps> = ({
                 value={value}
                 onChange={setValue}
             />
+            <AttachmentDropzone
+                attachment={editAttachment}
+                error={editAttachmentError}
+                onChange={setEditAttachment}
+                onError={setEditAttachmentError}
+            />
             <div className="flex items-center justify-end gap-2">
-                <button
-                    type="button"
+                <Button
+                    variant="secondary"
                     onClick={() => {
                         setValue(comment.title);
+                        setEditAttachment(comment.attachment ?? null);
+                        setEditAttachmentError(null);
                         setIsEditMode(false);
                     }}
-                    className="cursor-pointer rounded px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
                 >
                     Cancel
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
                     aria-label="Save"
                     onClick={() => {
-                        onEdited(comment.id, value);
+                        onEdited(comment.id, value, editAttachment);
                         setIsEditMode(false);
                     }}
-                    className="cursor-pointer rounded bg-slate-800 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700"
                 >
                     Save
-                </button>
+                </Button>
             </div>
         </div>
     ) : (
         <div className="space-y-2.5">
             <div
-                className="rich-comment-content whitespace-pre-wrap text-[15px] leading-relaxed text-slate-800"
+                onClick={(evt) => {
+                    if (!comment.attachment) return;
+                    const target = evt.target as HTMLElement;
+                    if (target.closest('a')) return;
+                    if (window.getSelection()?.toString()) return;
+                    const popover = document.getElementById(`attachment-popover-${comment.id}`);
+                    if (popover && typeof popover.showPopover === 'function') {
+                        popover.showPopover();
+                    }
+                }}
+                className={`rich-comment-content whitespace-pre-wrap text-[15px] leading-relaxed ${
+                    comment.attachment ? 'cursor-pointer' : ''
+                }`}
                 dangerouslySetInnerHTML={{
                     __html: sanitizeCommentHtml(comment.title, {
                         forRender: true,
                     }),
                 }}
             />
-            {comment.attachment &&
-                (isImageAttachment(comment.attachment) ? (
-                    <button
-                        type="button"
-                        onClick={() => setIsLightboxOpen(true)}
-                        className="group relative inline-block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
+            {comment.attachment && (
+                <>
+                    <Button
+                        variant="secondary"
+                        popoverTarget={`attachment-popover-${comment.id}`}
+                        className="inline-flex items-center gap-1.5"
                     >
-                        <img
-                            src={comment.attachment.data}
-                            alt={comment.attachment.name}
-                            className="max-h-40 max-w-60 object-contain transition duration-200 group-hover:scale-[1.02]"
-                        />
-                        <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100">
-                            <ZoomIn className="h-3 w-3" />
-                            View
-                        </span>
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => setIsLightboxOpen(true)}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
-                    >
-                        <FileText className="h-4 w-4 text-slate-500" />
-                        <span className="max-w-56 truncate font-medium">
-                            {comment.attachment.name}
-                        </span>
-                        <span className="text-slate-400">
-                            ({formatFileSize(comment.attachment.size)})
-                        </span>
-                    </button>
-                ))}
+                        <Paperclip className="h-4 w-4 shrink-0" strokeWidth={1.8} />
+                        <span>Show an attachment</span>
+                    </Button>
+                    {isImageAttachment(comment.attachment) ? (
+                        <button
+                            type="button"
+                            popoverTarget={`attachment-popover-${comment.id}`}
+                            className="group relative block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
+                        >
+                            <img
+                                src={comment.attachment.data}
+                                alt={comment.attachment.name}
+                                className="max-h-40 max-w-60 object-contain transition duration-200 group-hover:scale-[1.02]"
+                            />
+                            <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white opacity-0 transition group-hover:opacity-100">
+                                <ZoomIn className="h-3 w-3" />
+                                View
+                            </span>
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            popoverTarget={`attachment-popover-${comment.id}`}
+                            className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+                        >
+                            <FileText className="h-4 w-4 text-slate-500" />
+                            <span className="max-w-56 truncate font-medium">
+                                {comment.attachment.name}
+                            </span>
+                            <span className="text-slate-400">
+                                ({formatFileSize(comment.attachment.size)})
+                            </span>
+                        </button>
+                    )}
+                </>
+            )}
         </div>
     );
 
@@ -647,6 +687,12 @@ export const InputComment: React.FC<InputCommentProps> = ({
                                 {actionButtons}
                                 {voteControls}
                             </div>
+                            {comment.attachment && (
+                                <AttachmentLightbox
+                                    id={`attachment-popover-${comment.id}`}
+                                    attachment={comment.attachment}
+                                />
+                            )}
                         </div>
                     </td>
                 </tr>
@@ -657,13 +703,6 @@ export const InputComment: React.FC<InputCommentProps> = ({
                             {cascadingChildren}
                         </td>
                     </tr>
-                )}
-
-                {isLightboxOpen && comment.attachment && (
-                    <AttachmentLightbox
-                        attachment={comment.attachment}
-                        onClose={() => setIsLightboxOpen(false)}
-                    />
                 )}
             </>
         );
@@ -718,10 +757,10 @@ export const InputComment: React.FC<InputCommentProps> = ({
                 </>
             )}
 
-            {isLightboxOpen && comment.attachment && (
+            {comment.attachment && (
                 <AttachmentLightbox
+                    id={`attachment-popover-${comment.id}`}
                     attachment={comment.attachment}
-                    onClose={() => setIsLightboxOpen(false)}
                 />
             )}
         </div>

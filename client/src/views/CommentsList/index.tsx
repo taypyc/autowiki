@@ -5,8 +5,8 @@ import {
     CommentEntityType,
     useCommentsStore,
 } from '@/data/stores/useCommentsStore';
-import { CommentForm } from '@/views/components/CommentForm';
-import { InputComment } from '@/views/components/InputComment';
+import { CommentForm } from '@components/CommentForm';
+import { InputComment } from '@components/InputComment';
 
 type SortField = 'author' | 'email' | 'createdAt';
 type SortDirection = 'asc' | 'desc';

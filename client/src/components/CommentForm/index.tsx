@@ -3,8 +3,8 @@ import { RefreshCw } from 'lucide-react';
 
 import { CommentAttachment } from '@/data/attachments';
 import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
-import { AttachmentDropzone } from '@/views/components/AttachmentDropzone';
-import { RichTextEditor } from '@/views/components/RichTextEditor';
+import { AttachmentDropzone } from '@components/AttachmentDropzone';
+import { RichTextEditor } from '@components/RichTextEditor';
 import {
     CommentFormErrors,
     generateCaptchaCode,
