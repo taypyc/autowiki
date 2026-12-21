@@ -41,7 +41,11 @@ interface CommentsStore {
         entityId?: string | null
     ) => Promise<void>;
     createComment: (payload: CreateCommentPayload) => Promise<void>;
-    updateComment: (id: string, title: string) => Promise<void>;
+    updateComment: (
+        id: string,
+        title: string,
+        attachment?: CommentAttachment | null
+    ) => Promise<void>;
     removeComment: (id: string) => Promise<void>;
     voteComment: (id: string, delta: 1 | -1) => Promise<void>;
 }
@@ -72,14 +76,16 @@ const addReplyToTree = (
 const updateInTree = (
     comments: Comment[],
     id: string,
-    title: string
+    updated: Comment
 ): Comment[] =>
     comments.map((comment) => ({
         ...comment,
-        title: comment.id === id ? title : comment.title,
+        title: comment.id === id ? updated.title : comment.title,
+        attachment:
+            comment.id === id ? updated.attachment : comment.attachment,
         replies:
             comment.replies.length > 0
-                ? updateInTree(comment.replies, id, title)
+                ? updateInTree(comment.replies, id, updated)
                 : comment.replies,
     }));
 
@@ -190,20 +196,28 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         }
     },
 
-    updateComment: async (id, title) => {
+    updateComment: async (id, title, attachment) => {
         const trimmed = title.trim();
         if (!trimmed) return;
+
+        const body: {
+            title: string;
+            attachment?: CommentAttachment | null;
+        } = { title: trimmed };
+        if (attachment !== undefined) {
+            body.attachment = attachment;
+        }
 
         try {
             const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: trimmed }),
+                body: JSON.stringify(body),
             });
             if (!res.ok) throw new Error(await parseError(res));
             const updated: Comment = await res.json();
             set({
-                comments: updateInTree(get().comments, id, updated.title),
+                comments: updateInTree(get().comments, id, updated),
             });
         } catch (err) {
             toast.error(
