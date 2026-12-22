@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Copy, Download, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -19,30 +20,43 @@ export const Lightbox: React.FC<LightboxProps> = ({
         if (!el) return;
 
         let previousOverflow = '';
+        let previousInert = false;
+        const appRoot = document.getElementById('root');
+
+        const unlockBackground = () => {
+            document.body.style.overflow = previousOverflow;
+            if (appRoot) {
+                appRoot.inert = previousInert;
+            }
+        };
 
         const handleToggle = (evt: Event) => {
             const toggleEvent = evt as Event & { newState?: string };
             if (toggleEvent.newState === 'open') {
                 previousOverflow = document.body.style.overflow;
                 document.body.style.overflow = 'hidden';
+                if (appRoot) {
+                    previousInert = appRoot.inert;
+                    appRoot.inert = true;
+                }
             } else if (toggleEvent.newState === 'closed') {
-                document.body.style.overflow = previousOverflow;
+                unlockBackground();
                 onClose?.();
             }
         };
 
         el.addEventListener('toggle', handleToggle);
 
-        if (onClose && typeof el.showPopover === 'function') {
-            try {
-                el.showPopover();
-            } catch {
-                // ignore if already open
-            }
+        if (
+            onClose &&
+            typeof el.showPopover === 'function' &&
+            !el.matches(':popover-open')
+        ) {
+            el.showPopover();
         }
 
         return () => {
-            document.body.style.overflow = previousOverflow;
+            unlockBackground();
             el.removeEventListener('toggle', handleToggle);
         };
     }, [onClose]);
@@ -84,7 +98,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
         }
     };
 
-    return (
+    return createPortal(
         <div
             ref={popoverRef}
             id={id}
@@ -92,7 +106,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={attachment.name}
-            className="animate-lightbox-zoom m-auto max-h-[90vh] max-w-[92vw] border-0 bg-transparent p-0 backdrop:animate-lightbox-fade backdrop:bg-black/80 backdrop:backdrop-blur-xs"
+            className="animate-lightbox-zoom m-auto max-h-[90vh] max-w-[92vw] border-0 bg-transparent p-0 backdrop:animate-lightbox-fade backdrop:pointer-events-auto backdrop:bg-black/80 backdrop:backdrop-blur-xs"
         >
             {isImage ? (
                 <div className="overflow-hidden rounded-md bg-white p-2 shadow-2xl">
@@ -177,6 +191,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                     </pre>
                 </div>
             )}
-        </div>
+        </div>,
+        document.body
     );
 };
