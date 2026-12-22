@@ -1,19 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
 
-import type { CommentEntityType } from '@stores/types';
 import { useCommentsStore } from '@stores/useCommentsStore';
 import { CommentForm } from '@components/CommentForm';
 import { Comment } from '@components/Comment';
 
-type SortField = 'author' | 'email' | 'createdAt';
-type SortDirection = 'asc' | 'desc';
-
-interface CommentsListProps {
-    entityType?: CommentEntityType;
-    entityId?: string | null;
-    heading?: string;
-}
+import type { CommentsListProps, SortDirection, SortField } from './types';
 
 export const CommentsList: React.FC<CommentsListProps> = ({
     entityType = 'global',
@@ -25,6 +17,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
         isLoading,
         error,
         fetchComments,
+        subscribeToRoom,
         createComment,
         updateComment,
         removeComment,
@@ -34,6 +27,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
         state.isLoading,
         state.error,
         state.fetchComments,
+        state.subscribeToRoom,
         state.createComment,
         state.updateComment,
         state.removeComment,
@@ -42,7 +36,8 @@ export const CommentsList: React.FC<CommentsListProps> = ({
 
     useEffect(() => {
         fetchComments(entityType, entityId);
-    }, [fetchComments, entityType, entityId]);
+        return subscribeToRoom(entityType, entityId);
+    }, [fetchComments, subscribeToRoom, entityType, entityId]);
 
     useEffect(() => {
         if (isLoading || !comments.length) return;

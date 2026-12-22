@@ -1,26 +1,17 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
     BrowserRouter,
     Link,
     Navigate,
     Route,
     Routes,
-    useLocation,
 } from 'react-router-dom';
 import { Toaster } from 'sonner';
 
+import { ScrollToTop } from '@components/ScrollToTop';
+
 import { VehicleDetailView } from '../VehicleDetailView';
 import { WikiCatalog } from '../WikiCatalog';
-
-const ScrollToTop: React.FC = () => {
-    const { pathname } = useLocation();
-
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [pathname]);
-
-    return null;
-};
 
 export const App: React.FC = () => (
     <BrowserRouter>
