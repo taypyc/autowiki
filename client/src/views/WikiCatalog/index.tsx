@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { MessageSquare, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { formatYears } from '@/data/helpers';
-import { useVehiclesStore } from '@/data/stores/useVehiclesStore';
+import { formatYears } from '@utils/helpers';
+import { useVehiclesStore } from '@stores/useVehiclesStore';
 
 const fuelBadgeClass = (fuel: string | null): string => {
     switch (fuel?.toLowerCase()) {

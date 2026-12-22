@@ -1,21 +1,8 @@
-export type AttachmentMimeType =
-    | 'image/jpeg'
-    | 'image/png'
-    | 'image/gif'
-    | 'text/plain';
+import type { AttachmentMimeType, CommentAttachment } from './types';
 
-export interface CommentAttachment {
-    name: string;
-    type: AttachmentMimeType;
-    size: number;
-    data: string;
-    width?: number;
-    height?: number;
-}
-
-export const MAX_IMAGE_WIDTH = 320;
-export const MAX_IMAGE_HEIGHT = 240;
-export const MAX_TEXT_BYTES = 100 * 1024;
+const MAX_IMAGE_WIDTH = 320;
+const MAX_IMAGE_HEIGHT = 240;
+const MAX_TEXT_BYTES = 100 * 1024;
 export const ATTACHMENT_ACCEPT =
     '.jpg,.jpeg,.gif,.png,.txt,image/jpeg,image/gif,image/png,text/plain';
 

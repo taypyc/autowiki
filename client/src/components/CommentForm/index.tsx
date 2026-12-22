@@ -1,22 +1,13 @@
 import React, { useState, useId, useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 
-import { CommentAttachment } from '@/data/attachments';
-import { CreateCommentPayload } from '@/data/stores/useCommentsStore';
+import type { CommentAttachment, CommentFormErrors } from '@utils/types';
 import { DropZone } from '@components/DropZone';
 import { RichTextEditor } from '@components/RichTextEditor';
-import {
-    CommentFormErrors,
-    generateCaptchaCode,
-    renderCaptchaDataUrl,
-    validateCommentForm,
-} from '@/data/validation';
+import { generateCaptchaCode, renderCaptchaDataUrl } from '@utils/captcha';
+import { validateCommentForm } from '@utils/validation';
 
-interface CommentFormProps {
-    onSubmit: (payload: Omit<CreateCommentPayload, 'parentId'>) => void;
-    placeholder?: string;
-    submitLabel?: string;
-}
+import type { CommentFormProps } from './types';
 
 export const CommentForm: React.FC<CommentFormProps> = ({
     onSubmit,

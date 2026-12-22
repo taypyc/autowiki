@@ -2,17 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { Copy, Download, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-    CommentAttachment,
-    formatFileSize,
-    isImageAttachment,
-} from '@/data/attachments';
+import { formatFileSize, isImageAttachment } from '@utils/attachments';
 
-interface LightboxProps {
-    id?: string;
-    attachment: CommentAttachment;
-    onClose?: () => void;
-}
+import type { LightboxProps } from './types';
 
 export const Lightbox: React.FC<LightboxProps> = ({
     id,

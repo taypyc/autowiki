@@ -1,13 +1,5 @@
-import { isValidHttpUrl } from '@/data/validation';
-
-const escapeHtml = (text: string): string =>
-    text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-const escapeAttr = (text: string): string =>
-    escapeHtml(text).replace(/"/g, '&quot;');
+import { escapeAttr, escapeHtml } from '@utils/htmlEscape';
+import { isValidHttpUrl } from '@utils/validation';
 
 const serializeNode = (node: Node, forRender: boolean): string => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -81,12 +73,3 @@ export const sanitizeCommentHtml = (
 
     return serialized.replace(/\n{3,}/g, '\n\n').replace(/\n$/, '');
 };
-
-export const getPlainText = (html: string): string => {
-    if (typeof DOMParser === 'undefined') return html.replace(/\u200b/g, '');
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    return (doc.body.textContent ?? '').replace(/\u200b/g, '').trim();
-};
-
-export const hasVisibleText = (html: string): boolean =>
-    getPlainText(html).length > 0;

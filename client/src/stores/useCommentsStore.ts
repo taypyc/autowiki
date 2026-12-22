@@ -1,54 +1,9 @@
 import create from 'zustand';
 import { toast } from 'sonner';
 
-import { CommentAttachment } from '@/data/attachments';
+import type { CommentAttachment } from '@utils/types';
 
-export type CommentEntityType = 'global' | 'make' | 'model' | 'generation';
-
-export interface Comment {
-    id: string;
-    entityType: CommentEntityType;
-    entityId?: string;
-    author: string;
-    email: string;
-    homePage?: string;
-    title: string;
-    createdAt: number;
-    votes: number;
-    attachment?: CommentAttachment;
-    replies: Comment[];
-}
-
-export interface CreateCommentPayload {
-    title: string;
-    author: string;
-    email: string;
-    homePage?: string;
-    parentId?: string;
-    entityType?: CommentEntityType;
-    entityId?: string;
-    attachment?: CommentAttachment;
-}
-
-interface CommentsStore {
-    comments: Comment[];
-    activeEntityType: CommentEntityType;
-    activeEntityId: string | null;
-    isLoading: boolean;
-    error: string | null;
-    fetchComments: (
-        entityType?: CommentEntityType,
-        entityId?: string | null
-    ) => Promise<void>;
-    createComment: (payload: CreateCommentPayload) => Promise<void>;
-    updateComment: (
-        id: string,
-        title: string,
-        attachment?: CommentAttachment | null
-    ) => Promise<void>;
-    removeComment: (id: string) => Promise<void>;
-    voteComment: (id: string, delta: 1 | -1) => Promise<void>;
-}
+import type { Comment, CommentsStore } from './types';
 
 const API_BASE = '/api/comments';
 

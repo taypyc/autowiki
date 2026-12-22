@@ -3,11 +3,9 @@ import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
 import { Lightbox } from '@components/Lightbox';
-import { formatYears } from '@/data/helpers';
-import {
-    useVehiclesStore,
-    VehicleDetail,
-} from '@/data/stores/useVehiclesStore';
+import { formatYears } from '@utils/helpers';
+import type { VehicleDetail } from '@stores/types';
+import { useVehiclesStore } from '@stores/useVehiclesStore';
 import { CommentsList } from '@/views/CommentsList';
 
 const SPEC_LABELS: Record<string, string> = {

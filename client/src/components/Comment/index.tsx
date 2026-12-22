@@ -15,37 +15,17 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-    CommentAttachment,
-    formatFileSize,
-    isImageAttachment,
-} from '@/data/attachments';
-import { sanitizeCommentHtml } from '@/data/html';
-import { Comment, CreateCommentPayload } from '@/data/stores/useCommentsStore';
+import { formatFileSize, isImageAttachment } from '@utils/attachments';
+import type { CommentAttachment, CommentFormErrors } from '@utils/types';
+import { sanitizeCommentHtml } from '@utils/sanitizeHtml';
 import { DropZone } from '@components/DropZone';
 import { Lightbox } from '@components/Lightbox';
 import { Button } from '@components/Button';
 import { RichTextEditor } from '@components/RichTextEditor';
-import {
-    CommentFormErrors,
-    generateCaptchaCode,
-    renderCaptchaDataUrl,
-    validateCommentForm,
-} from '@/data/validation';
+import { generateCaptchaCode, renderCaptchaDataUrl } from '@utils/captcha';
+import { validateCommentForm } from '@utils/validation';
 
-interface InputCommentProps {
-    comment: Comment;
-    depth?: number;
-    asTableRow?: boolean;
-    onReply: (payload: CreateCommentPayload) => void;
-    onEdited: (
-        id: string,
-        title: string,
-        attachment?: CommentAttachment | null
-    ) => void;
-    onRemoved: (id: string) => void;
-    onVote: (id: string, delta: 1 | -1) => void;
-}
+import type { CommentProps } from './types';
 
 const formatTimestamp = (timestamp: number): string => {
     const date = new Date(timestamp);
@@ -74,7 +54,7 @@ const getAvatarStyle = (author: string): string => {
     return AVATAR_BG[Math.abs(hash) % AVATAR_BG.length];
 };
 
-export const InputComment: React.FC<InputCommentProps> = ({
+export const Comment: React.FC<CommentProps> = ({
     comment,
     depth = 0,
     asTableRow = false,
@@ -661,7 +641,7 @@ export const InputComment: React.FC<InputCommentProps> = ({
             )}
 
             {comment.replies.map((reply) => (
-                <InputComment
+                <Comment
                     key={reply.id}
                     comment={reply}
                     depth={depth + 1}

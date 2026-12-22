@@ -1,27 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bold, Code, Italic, Link2, Unlink } from 'lucide-react';
 
-import { sanitizeCommentHtml } from '@/data/html';
-import { isValidHttpUrl } from '@/data/validation';
+import { sanitizeCommentHtml } from '@utils/sanitizeHtml';
+import { isValidHttpUrl } from '@utils/validation';
 
-interface RichTextEditorProps {
-    id?: string;
-    ariaLabelledBy?: string;
-    value: string;
-    onChange: (html: string) => void;
-    placeholder?: string;
-    minHeightClass?: string;
-}
-
-type InlineTag = 'strong' | 'i' | 'code';
-type FormatTag = InlineTag | 'a';
-
-interface ActiveTags {
-    strong: boolean;
-    i: boolean;
-    code: boolean;
-    a: boolean;
-}
+import type {
+    ActiveTags,
+    FormatTag,
+    InlineTag,
+    RichTextEditorProps,
+} from './types';
 
 const EMPTY_ACTIVE_TAGS: ActiveTags = {
     strong: false,

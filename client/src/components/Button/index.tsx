@@ -1,10 +1,6 @@
 import React from 'react';
 
-export type ButtonVariant = 'default' | 'secondary';
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: ButtonVariant;
-}
+import type { ButtonProps, ButtonVariant } from './types';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     default: 'bg-slate-800 font-medium text-white hover:bg-slate-700',

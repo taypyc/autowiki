@@ -3,20 +3,13 @@ import { FileText, Upload, X } from 'lucide-react';
 
 import {
     ATTACHMENT_ACCEPT,
-    CommentAttachment,
     formatFileSize,
     isImageAttachment,
     processAttachmentFile,
-} from '@/data/attachments';
+} from '@utils/attachments';
 import { Lightbox } from '@components/Lightbox';
 
-interface DropZoneProps {
-    attachment: CommentAttachment | null;
-    error: string | null;
-    onChange: (attachment: CommentAttachment | null) => void;
-    onError: (error: string | null) => void;
-    compact?: boolean;
-}
+import type { DropZoneProps } from './types';
 
 export const DropZone: React.FC<DropZoneProps> = ({
     attachment,

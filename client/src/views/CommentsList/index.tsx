@@ -1,12 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
 
-import {
-    CommentEntityType,
-    useCommentsStore,
-} from '@/data/stores/useCommentsStore';
+import type { CommentEntityType } from '@stores/types';
+import { useCommentsStore } from '@stores/useCommentsStore';
 import { CommentForm } from '@components/CommentForm';
-import { InputComment } from '@components/InputComment';
+import { Comment } from '@components/Comment';
 
 type SortField = 'author' | 'email' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
@@ -187,7 +185,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                             </thead>
                             <tbody>
                                 {sortedComments.map((comment) => (
-                                    <InputComment
+                                    <Comment
                                         key={comment.id}
                                         comment={comment}
                                         asTableRow
