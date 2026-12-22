@@ -7,6 +7,7 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 
 import { DatabaseService } from '../database/database.service';
 import { CommentEntityType, CommentRow, comments } from '../database/schema';
+import { CommentsGateway } from './comments.gateway';
 import {
     AttachmentMimeType,
     CommentAttachment,
@@ -204,7 +205,10 @@ const toNode = (row: CommentRow): CommentNode => ({
 
 @Injectable()
 export class CommentsService {
-    constructor(private readonly database: DatabaseService) {}
+    constructor(
+        private readonly database: DatabaseService,
+        private readonly commentsGateway: CommentsGateway
+    ) {}
 
     async findAll(filter?: {
         entityType?: CommentEntityType;
@@ -255,7 +259,10 @@ export class CommentsService {
         return roots.reverse();
     }
 
-    async create(dto: CreateCommentDto): Promise<CommentNode> {
+    async create(
+        dto: CreateCommentDto,
+        excludeSocketId?: string
+    ): Promise<CommentNode> {
         const author = dto.author?.trim() ?? '';
         const email = dto.email?.trim() ?? '';
         const title = sanitizeCommentHtml(dto.title?.trim() ?? '');
@@ -332,7 +339,13 @@ export class CommentsService {
             })
             .returning();
 
-        return toNode(created);
+        const node = toNode(created);
+        this.commentsGateway.emitCommentCreated(
+            node,
+            parentId,
+            excludeSocketId
+        );
+        return node;
     }
 
     async update(id: string, dto: UpdateCommentDto): Promise<CommentNode> {
@@ -363,19 +376,30 @@ export class CommentsService {
             throw new NotFoundException('Comment not found.');
         }
 
-        return toNode(updated);
+        const node = toNode(updated);
+        this.commentsGateway.emitCommentUpdated(node);
+        return node;
     }
 
     async remove(id: string): Promise<{ deleted: true }> {
         const [deleted] = await this.database.db
             .delete(comments)
             .where(eq(comments.id, id))
-            .returning({ id: comments.id });
+            .returning({
+                id: comments.id,
+                entityType: comments.entityType,
+                entityId: comments.entityId,
+            });
 
         if (!deleted) {
             throw new NotFoundException('Comment not found.');
         }
 
+        this.commentsGateway.emitCommentDeleted(
+            deleted.entityType,
+            deleted.entityId,
+            deleted.id
+        );
         return { deleted: true };
     }
 
@@ -394,6 +418,8 @@ export class CommentsService {
             throw new NotFoundException('Comment not found.');
         }
 
-        return toNode(updated);
+        const node = toNode(updated);
+        this.commentsGateway.emitCommentVoted(node);
+        return node;
     }
 }

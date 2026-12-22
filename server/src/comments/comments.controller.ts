@@ -3,6 +3,7 @@ import {
     Controller,
     Delete,
     Get,
+    Headers,
     Param,
     Patch,
     Post,
@@ -31,8 +32,11 @@ export class CommentsController {
     }
 
     @Post()
-    create(@Body() dto: CreateCommentDto): Promise<CommentNode> {
-        return this.commentsService.create(dto);
+    create(
+        @Body() dto: CreateCommentDto,
+        @Headers('x-socket-id') socketId?: string
+    ): Promise<CommentNode> {
+        return this.commentsService.create(dto, socketId);
     }
 
     @Patch(':id')

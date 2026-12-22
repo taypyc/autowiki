@@ -37,6 +37,10 @@ export interface CommentsStore {
         entityType?: CommentEntityType,
         entityId?: string | null
     ) => Promise<void>;
+    subscribeToRoom: (
+        entityType: CommentEntityType,
+        entityId?: string | null
+    ) => () => void;
     createComment: (payload: CreateCommentPayload) => Promise<void>;
     updateComment: (
         id: string,

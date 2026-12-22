@@ -1,11 +1,18 @@
 import create from 'zustand';
 import { toast } from 'sonner';
 
+import { getCommentsSocket } from '@utils/socket';
 import type { CommentAttachment } from '@utils/types';
 
 import type { Comment, CommentsStore } from './types';
 
 const API_BASE = '/api/comments';
+
+const hasCommentInTree = (comments: Comment[], id: string): boolean =>
+    comments.some(
+        (comment) =>
+            comment.id === id || hasCommentInTree(comment.replies, id)
+    );
 
 const addReplyToTree = (
     comments: Comment[],
@@ -14,6 +21,9 @@ const addReplyToTree = (
 ): Comment[] =>
     comments.map((comment) => {
         if (comment.id === parentId) {
+            if (comment.replies.some((existing) => existing.id === reply.id)) {
+                return comment;
+            }
             return {
                 ...comment,
                 replies: [...comment.replies, reply],
@@ -111,6 +121,74 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         }
     },
 
+    subscribeToRoom: (entityType, entityId = null) => {
+        const socket = getCommentsSocket();
+        const payload = { entityType, entityId };
+
+        const joinRoom = () => {
+            socket.emit('comments:join', payload);
+        };
+
+        const handleCreated = ({
+            comment,
+            parentId,
+        }: {
+            comment: Comment;
+            parentId: string | null;
+        }) => {
+            const { comments } = get();
+            if (hasCommentInTree(comments, comment.id)) return;
+
+            set({
+                comments: parentId
+                    ? addReplyToTree(comments, parentId, comment)
+                    : [comment, ...comments],
+            });
+
+            toast.info(
+                parentId
+                    ? `New reply by ${comment.author}`
+                    : `New comment by ${comment.author}`
+            );
+        };
+
+        const handleUpdated = ({ comment }: { comment: Comment }) => {
+            set({
+                comments: updateInTree(get().comments, comment.id, comment),
+            });
+        };
+
+        const handleDeleted = ({ id }: { id: string }) => {
+            set({
+                comments: removeFromTree(get().comments, id),
+            });
+        };
+
+        const handleVoted = ({ id, votes }: { id: string; votes: number }) => {
+            set({
+                comments: voteInTree(get().comments, id, votes),
+            });
+        };
+
+        if (socket.connected) {
+            joinRoom();
+        }
+        socket.on('connect', joinRoom);
+        socket.on('comment:created', handleCreated);
+        socket.on('comment:updated', handleUpdated);
+        socket.on('comment:deleted', handleDeleted);
+        socket.on('comment:voted', handleVoted);
+
+        return () => {
+            socket.emit('comments:leave', payload);
+            socket.off('connect', joinRoom);
+            socket.off('comment:created', handleCreated);
+            socket.off('comment:updated', handleUpdated);
+            socket.off('comment:deleted', handleDeleted);
+            socket.off('comment:voted', handleVoted);
+        };
+    },
+
     createComment: async (payload) => {
         const trimmedTitle = payload.title.trim();
         const trimmedAuthor = payload.author.trim();
@@ -124,7 +202,12 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         try {
             const res = await fetch(API_BASE, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(getCommentsSocket().id
+                        ? { 'x-socket-id': getCommentsSocket().id! }
+                        : {}),
+                },
                 body: JSON.stringify({
                     ...payload,
                     entityType,
@@ -139,11 +222,13 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
             if (!res.ok) throw new Error(await parseError(res));
             const created: Comment = await res.json();
             const { comments } = get();
-            set({
-                comments: payload.parentId
-                    ? addReplyToTree(comments, payload.parentId, created)
-                    : [created, ...comments],
-            });
+            if (!hasCommentInTree(comments, created.id)) {
+                set({
+                    comments: payload.parentId
+                        ? addReplyToTree(comments, payload.parentId, created)
+                        : [created, ...comments],
+                });
+            }
         } catch (err) {
             toast.error(
                 err instanceof Error ? err.message : 'Failed to create comment'
