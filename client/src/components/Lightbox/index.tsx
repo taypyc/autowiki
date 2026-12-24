@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Copy, Download, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { Button } from '@components/Button';
 import { formatFileSize, isImageAttachment } from '@utils/attachments';
 
 import type { LightboxProps } from './types';
@@ -128,22 +129,22 @@ export const Lightbox: React.FC<LightboxProps> = ({
                             )}
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                                type="button"
+                            <Button
+                                variant="unstyled"
                                 onClick={handleDownload}
                                 className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
                             >
                                 <Download className="h-3.5 w-3.5" />
                                 Save
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="unstyled"
                                 onClick={closeLightbox}
                                 aria-label="Close preview"
                                 className="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900"
                             >
                                 <X className="h-4 w-4" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
@@ -160,30 +161,30 @@ export const Lightbox: React.FC<LightboxProps> = ({
                             </span>
                         </div>
                         <div className="flex shrink-0 items-center gap-1">
-                            <button
-                                type="button"
+                            <Button
+                                variant="unstyled"
                                 onClick={handleCopyText}
                                 className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs text-stone-600 hover:bg-stone-200/70 hover:text-stone-900"
                             >
                                 <Copy className="h-3.5 w-3.5" />
                                 Copy
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="unstyled"
                                 onClick={handleDownload}
                                 className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs text-stone-600 hover:bg-stone-200/70 hover:text-stone-900"
                             >
                                 <Download className="h-3.5 w-3.5" />
                                 Save
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="unstyled"
                                 onClick={closeLightbox}
                                 aria-label="Close preview"
                                 className="cursor-pointer rounded p-1 text-stone-500 hover:bg-stone-200/70 hover:text-stone-900"
                             >
                                 <X className="h-4 w-4" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                     <pre className="flex-1 overflow-auto bg-white p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap wrap-break-word text-stone-800">

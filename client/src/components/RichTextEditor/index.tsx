@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bold, Code, Italic, Link2, Unlink } from 'lucide-react';
 
+import { Button } from '@components/Button';
 import { sanitizeCommentHtml } from '@utils/sanitizeHtml';
 import { isValidHttpUrl } from '@utils/validation';
 
@@ -539,8 +540,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     return (
         <div className="overflow-hidden rounded border border-slate-200 bg-white focus-within:border-slate-400">
             <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-2">
-                <button
-                    type="button"
+                <Button
+                    variant="unstyled"
                     title="Bold (<strong>)"
                     aria-label="Bold"
                     aria-pressed={activeTags.strong}
@@ -549,9 +550,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     className={toolbarButtonClass(activeTags.strong)}
                 >
                     <Bold className="h-3.5 w-3.5" strokeWidth={2.4} />
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
+                    variant="unstyled"
                     title="Italic (<i>)"
                     aria-label="Italic"
                     aria-pressed={activeTags.i}
@@ -560,9 +561,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     className={toolbarButtonClass(activeTags.i)}
                 >
                     <Italic className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
+                    variant="unstyled"
                     title="Code (<code>)"
                     aria-label="Code"
                     aria-pressed={activeTags.code}
@@ -571,9 +572,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     className={toolbarButtonClass(activeTags.code)}
                 >
                     <Code className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
+                    variant="unstyled"
                     title='Link (<a href="" title="">)'
                     aria-label="Insert link"
                     aria-pressed={isLinkOpen || activeTags.a}
@@ -582,7 +583,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                     className={toolbarButtonClass(isLinkOpen || activeTags.a)}
                 >
                     <Link2 className="h-3.5 w-3.5" strokeWidth={2.2} />
-                </button>
+                </Button>
 
                 <span className="ml-auto hidden text-[11px] text-slate-400 sm:inline">
                     Allowed: &lt;a&gt; &lt;code&gt; &lt;i&gt; &lt;strong&gt;
@@ -608,25 +609,25 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         placeholder="Title (optional)"
                         className="min-w-32 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
                     />
-                    <button
-                        type="button"
+                    <Button
+                        variant="unstyled"
                         onClick={applyLink}
                         className="cursor-pointer rounded bg-slate-800 px-2.5 py-1 font-medium text-white hover:bg-slate-700"
                     >
                         {isEditingLink ? 'Update' : 'Insert'}
-                    </button>
+                    </Button>
                     {isEditingLink && (
-                        <button
-                            type="button"
+                        <Button
+                            variant="unstyled"
                             onClick={removeLink}
                             className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-rose-700 hover:bg-rose-100"
                         >
                             <Unlink className="h-3 w-3" />
                             Remove
-                        </button>
+                        </Button>
                     )}
-                    <button
-                        type="button"
+                    <Button
+                        variant="unstyled"
                         onClick={() => {
                             setIsLinkOpen(false);
                             setIsEditingLink(false);
@@ -635,7 +636,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         className="cursor-pointer rounded px-2 py-1 text-slate-600 hover:bg-slate-200/70"
                     >
                         Cancel
-                    </button>
+                    </Button>
                     {linkError && (
                         <p className="w-full text-xs text-rose-600">{linkError}</p>
                     )}

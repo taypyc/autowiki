@@ -2,6 +2,7 @@ import React, { useState, useId, useMemo } from 'react';
 import { RefreshCw } from 'lucide-react';
 
 import type { CommentAttachment, CommentFormErrors } from '@utils/types';
+import { Button } from '@components/Button';
 import { DropZone } from '@components/DropZone';
 import { RichTextEditor } from '@components/RichTextEditor';
 import { generateCaptchaCode, renderCaptchaDataUrl } from '@utils/captcha';
@@ -196,15 +197,15 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                             height={42}
                             className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
                         />
-                        <button
-                            type="button"
+                        <Button
+                            variant="unstyled"
                             onClick={refreshCaptcha}
                             title="Refresh CAPTCHA"
                             aria-label="Refresh CAPTCHA"
                             className="cursor-pointer rounded border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                         >
                             <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
-                        </button>
+                        </Button>
                         <input
                             id={`${idPrefix}-captcha`}
                             name="captcha"
@@ -225,13 +226,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                     )}
                 </div>
 
-                <button
+                <Button
                     type="submit"
                     aria-label={submitLabel}
-                    className="cursor-pointer rounded bg-slate-800 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+                    className="px-4 py-2"
                 >
                     {submitLabel}
-                </button>
+                </Button>
             </div>
         </form>
     );

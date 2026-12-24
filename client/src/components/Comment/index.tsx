@@ -179,8 +179,8 @@ export const Comment: React.FC<CommentProps> = ({
                 <Hash className="h-4 w-4" strokeWidth={1.8} />
             </a>
 
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
                 aria-label="Bookmark"
                 onClick={() => setIsBookmarked((prev) => !prev)}
@@ -193,10 +193,10 @@ export const Comment: React.FC<CommentProps> = ({
                     strokeWidth={1.8}
                     fill={isBookmarked ? 'currentColor' : 'none'}
                 />
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 title="Reply"
                 aria-label="Reply"
                 onClick={() => {
@@ -214,10 +214,10 @@ export const Comment: React.FC<CommentProps> = ({
                 }`}
             >
                 <Reply className="h-4 w-4" strokeWidth={1.8} />
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 title={isCollapsed ? 'Expand thread' : 'Collapse thread'}
                 aria-label={isCollapsed ? 'Expand thread' : 'Collapse thread'}
                 onClick={() => setIsCollapsed((prev) => !prev)}
@@ -227,10 +227,10 @@ export const Comment: React.FC<CommentProps> = ({
                     className={`h-4 w-4 transition-transform ${isCollapsed ? 'rotate-180' : ''}`}
                     strokeWidth={1.8}
                 />
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 title="Edit comment"
                 aria-label="Edit"
                 onClick={() => {
@@ -242,10 +242,10 @@ export const Comment: React.FC<CommentProps> = ({
                 className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
             >
                 <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </button>
+            </Button>
 
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 title="Remove comment"
                 aria-label="Remove"
                 onClick={() => {
@@ -271,31 +271,31 @@ export const Comment: React.FC<CommentProps> = ({
                 className="cursor-pointer rounded p-1 transition hover:bg-rose-100 hover:text-rose-600"
             >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </button>
+            </Button>
         </div>
     );
 
     const voteControls = (
         <div className="flex items-center gap-1.5 text-slate-400">
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 aria-label="Upvote"
                 onClick={() => onVote(comment.id, 1)}
                 className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-emerald-600"
             >
                 <ArrowUp className="h-4 w-4" strokeWidth={2} />
-            </button>
+            </Button>
             <span className="min-w-5 text-center text-sm font-semibold text-slate-700">
                 {comment.votes}
             </span>
-            <button
-                type="button"
+            <Button
+                variant="unstyled"
                 aria-label="Downvote"
                 onClick={() => onVote(comment.id, -1)}
                 className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-rose-600"
             >
                 <ArrowDown className="h-4 w-4" strokeWidth={2} />
-            </button>
+            </Button>
         </div>
     );
 
@@ -374,8 +374,8 @@ export const Comment: React.FC<CommentProps> = ({
                     </Button>
                     {isAttachmentVisible &&
                         (isImageAttachment(comment.attachment) ? (
-                            <button
-                                type="button"
+                            <Button
+                                variant="unstyled"
                                 popoverTarget={`attachment-popover-${comment.id}`}
                                 className="group relative block cursor-pointer overflow-hidden rounded border border-slate-200 bg-slate-50 transition hover:border-slate-400"
                             >
@@ -388,10 +388,10 @@ export const Comment: React.FC<CommentProps> = ({
                                     <ZoomIn className="h-3 w-3" />
                                     View
                                 </span>
-                            </button>
+                            </Button>
                         ) : (
-                            <button
-                                type="button"
+                            <Button
+                                variant="unstyled"
                                 popoverTarget={`attachment-popover-${comment.id}`}
                                 className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
                             >
@@ -402,7 +402,7 @@ export const Comment: React.FC<CommentProps> = ({
                                 <span className="text-slate-400">
                                     ({formatFileSize(comment.attachment.size)})
                                 </span>
-                            </button>
+                            </Button>
                         ))}
                 </>
             )}
@@ -583,15 +583,15 @@ export const Comment: React.FC<CommentProps> = ({
                                         height={42}
                                         className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
                                     />
-                                    <button
-                                        type="button"
+                                    <Button
+                                        variant="unstyled"
                                         onClick={refreshReplyCaptcha}
                                         title="Refresh CAPTCHA"
                                         aria-label="Refresh CAPTCHA"
                                         className="cursor-pointer rounded border border-slate-200 bg-white p-3 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
                                     >
                                         <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
-                                    </button>
+                                    </Button>
                                     <input
                                         id={`reply-captcha-${comment.id}`}
                                         name="captcha"
@@ -618,22 +618,22 @@ export const Comment: React.FC<CommentProps> = ({
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="secondary"
                                     onClick={() => {
                                         resetReplyForm();
                                         setIsReplying(false);
                                     }}
-                                    className="cursor-pointer rounded px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+                                    className="py-1.5"
                                 >
                                     Cancel
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="submit"
-                                    className="cursor-pointer rounded bg-slate-800 px-3.5 py-1.5 text-sm font-medium text-white transition hover:bg-slate-700"
+                                    className="px-3.5 py-1.5"
                                 >
                                     Reply
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     </div>

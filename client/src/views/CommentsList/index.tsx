@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
 
 import { useCommentsStore } from '@stores/useCommentsStore';
+import { Button } from '@components/Button';
 import { CommentForm } from '@components/CommentForm';
 import { Comment } from '@components/Comment';
 
@@ -136,34 +137,34 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                                         scope="col"
                                         className="px-4 py-3 whitespace-nowrap"
                                     >
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="unstyled"
                                             onClick={() => handleSort('author')}
                                             className="cursor-pointer inline-flex items-center gap-1.5 hover:text-slate-900"
                                         >
                                             <span>User Name</span>
                                             {renderSortIcon('author')}
-                                        </button>
+                                        </Button>
                                     </th>
                                     <th
                                         scope="col"
                                         className="px-4 py-3 whitespace-nowrap"
                                     >
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="unstyled"
                                             onClick={() => handleSort('email')}
                                             className="cursor-pointer inline-flex items-center gap-1.5 hover:text-slate-900"
                                         >
                                             <span>E-mail</span>
                                             {renderSortIcon('email')}
-                                        </button>
+                                        </Button>
                                     </th>
                                     <th
                                         scope="col"
                                         className="px-4 py-3 whitespace-nowrap"
                                     >
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="unstyled"
                                             onClick={() =>
                                                 handleSort('createdAt')
                                             }
@@ -171,7 +172,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                                         >
                                             <span>Date Added</span>
                                             {renderSortIcon('createdAt')}
-                                        </button>
+                                        </Button>
                                     </th>
                                     <th scope="col" className="px-4 py-3">
                                         Comment

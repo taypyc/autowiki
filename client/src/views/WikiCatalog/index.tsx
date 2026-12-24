@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { MessageSquare, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { Button } from '@components/Button';
 import { formatYears } from '@utils/helpers';
 import { useVehiclesStore } from '@stores/useVehiclesStore';
 
@@ -113,19 +114,19 @@ export const WikiCatalog: React.FC = () => {
                                 Makes
                             </h2>
                             {filters.make && (
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="unstyled"
                                     onClick={() => fetchVehicles({ make: '' })}
                                     className="cursor-pointer text-xs text-sky-700 hover:underline"
                                 >
                                     Clear
-                                </button>
+                                </Button>
                             )}
                         </div>
                         <ul className="max-h-72 space-y-0.5 overflow-y-auto pr-1 text-sm">
                             <li>
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="unstyled"
                                     onClick={() => fetchVehicles({ make: '' })}
                                     className={`flex w-full cursor-pointer items-center justify-between rounded px-2.5 py-1.5 text-left transition ${
                                         !filters.make
@@ -137,12 +138,12 @@ export const WikiCatalog: React.FC = () => {
                                     <span className="text-xs text-stone-400">
                                         {stats?.generations ?? total}
                                     </span>
-                                </button>
+                                </Button>
                             </li>
                             {makes.map((make) => (
                                 <li key={make.id}>
-                                    <button
-                                        type="button"
+                                    <Button
+                                        variant="unstyled"
                                         onClick={() =>
                                             fetchVehicles({ make: make.slug })
                                         }
@@ -158,7 +159,7 @@ export const WikiCatalog: React.FC = () => {
                                         <span className="ml-2 text-xs text-stone-400">
                                             {make.generationCount}
                                         </span>
-                                    </button>
+                                    </Button>
                                 </li>
                             ))}
                         </ul>
@@ -173,9 +174,9 @@ export const WikiCatalog: React.FC = () => {
                                 {facets.fuelTypes.map((fuel) => {
                                     const active = filters.fuelType === fuel;
                                     return (
-                                        <button
+                                        <Button
                                             key={fuel}
-                                            type="button"
+                                            variant="unstyled"
                                             onClick={() =>
                                                 fetchVehicles({
                                                     fuelType: active
@@ -190,7 +191,7 @@ export const WikiCatalog: React.FC = () => {
                                             }`}
                                         >
                                             {fuel}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -206,9 +207,9 @@ export const WikiCatalog: React.FC = () => {
                                 {facets.bodyStyles.map((style) => {
                                     const active = filters.bodyStyle === style;
                                     return (
-                                        <button
+                                        <Button
                                             key={style}
-                                            type="button"
+                                            variant="unstyled"
                                             onClick={() =>
                                                 fetchVehicles({
                                                     bodyStyle: active
@@ -223,7 +224,7 @@ export const WikiCatalog: React.FC = () => {
                                             }`}
                                         >
                                             {style}
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </div>
@@ -246,21 +247,22 @@ export const WikiCatalog: React.FC = () => {
                                 className="w-full rounded-md border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
                             />
                         </div>
-                        <button
+                        <Button
                             type="submit"
+                            variant="unstyled"
                             className="cursor-pointer rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-100"
                         >
                             Search
-                        </button>
+                        </Button>
                         {hasActiveFilters && (
-                            <button
-                                type="button"
+                            <Button
+                                variant="unstyled"
                                 onClick={handleReset}
                                 className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 hover:bg-stone-100"
                             >
                                 <X className="h-3.5 w-3.5" />
                                 Reset
-                            </button>
+                            </Button>
                         )}
                     </form>
 

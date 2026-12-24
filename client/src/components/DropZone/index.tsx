@@ -7,6 +7,7 @@ import {
     isImageAttachment,
     processAttachmentFile,
 } from '@utils/attachments';
+import { Button } from '@components/Button';
 import { Lightbox } from '@components/Lightbox';
 
 import type { DropZoneProps } from './types';
@@ -90,8 +91,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
                 {attachment ? (
                     <>
-                        <button
-                            type="button"
+                        <Button
+                            variant="unstyled"
                             onClick={(evt) => {
                                 evt.stopPropagation();
                                 setIsLightboxOpen(true);
@@ -120,9 +121,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
                                     : ''}
                                 {formatFileSize(attachment.size)})
                             </span>
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant="unstyled"
                             onClick={(evt) => {
                                 evt.stopPropagation();
                                 setIsLightboxOpen(false);
@@ -133,7 +134,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
                             className="shrink-0 cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                         >
                             <X className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                     </>
                 ) : (
                     <div className="flex w-full flex-col items-center justify-between gap-2 text-xs">
