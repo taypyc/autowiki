@@ -70,7 +70,12 @@ export const App: React.FC = () => {
 
                 <Routes>
                     <Route path="/" element={<WikiCatalog />} />
-                    <Route path="/auth" element={<AuthView />} />
+                    <Route
+                        path="/auth"
+                        element={
+                            user ? <Navigate to="/" replace /> : <AuthView />
+                        }
+                    />
                     <Route path="/vehicles/:slug" element={<VehicleDetailView />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>

@@ -6,9 +6,13 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "dev": "tsx watch src/main.ts",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed:wikidata": "tsx src/scripts/seed-wikidata.ts",
-    "db:seed:comments": "tsx src/scripts/seed-comments.ts"
+    "db:seed:comments": "tsx src/scripts/seed-comments.ts",
+    "db:seed:user": "tsx src/scripts/seed-test-user.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",
@@ -20,11 +24,13 @@
     "pg": "^8.13.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sanitize-html": "^2.14.0",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
+    "@types/sanitize-html": "^2.13.0",
     "drizzle-kit": "^0.31.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"

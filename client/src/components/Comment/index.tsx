@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import {
     ArrowDown,
     ArrowUp,
@@ -8,7 +8,6 @@ import {
     Hash,
     Paperclip,
     Pencil,
-    RefreshCw,
     Reply,
     Trash2,
     ZoomIn,
@@ -18,11 +17,12 @@ import { toast } from 'sonner';
 import { formatFileSize, isImageAttachment } from '@utils/attachments';
 import type { CommentAttachment, CommentFormErrors } from '@utils/types';
 import { sanitizeCommentHtml } from '@utils/sanitizeHtml';
+import { useAuthStore } from '@stores/useAuthStore';
+import { Button } from '@components/Button';
+import { CaptchaField } from '@components/CaptchaField';
 import { DropZone } from '@components/DropZone';
 import { Lightbox } from '@components/Lightbox';
-import { Button } from '@components/Button';
 import { RichTextEditor } from '@components/RichTextEditor';
-import { generateCaptchaCode, renderCaptchaDataUrl } from '@utils/captcha';
 import { validateCommentForm } from '@utils/validation';
 
 import type { CommentProps } from './types';
@@ -63,6 +63,8 @@ export const Comment: React.FC<CommentProps> = ({
     onRemoved,
     onVote,
 }) => {
+    const currentUser = useAuthStore((state) => state.user);
+    const canModify = Boolean(currentUser && comment.userId === currentUser.id);
     const [isEditMode, setIsEditMode] = useState(false);
     const [isReplying, setIsReplying] = useState(false);
     const [isBookmarked, setIsBookmarked] = useState(false);
@@ -75,10 +77,12 @@ export const Comment: React.FC<CommentProps> = ({
         string | null
     >(null);
 
-    const [replyAuthor, setReplyAuthor] = useState('');
-    const [replyEmail, setReplyEmail] = useState('');
+    const replyAuthor = currentUser?.name ?? '';
+    const replyEmail = currentUser?.email ?? '';
     const [replyHomePage, setReplyHomePage] = useState('');
     const [replyCaptchaInput, setReplyCaptchaInput] = useState('');
+    const [replyCaptchaToken, setReplyCaptchaToken] = useState('');
+    const [replyCaptchaRefreshKey, setReplyCaptchaRefreshKey] = useState(0);
     const [replyText, setReplyText] = useState('');
     const [replyAttachment, setReplyAttachment] =
         useState<CommentAttachment | null>(null);
@@ -86,47 +90,30 @@ export const Comment: React.FC<CommentProps> = ({
         string | null
     >(null);
     const [replyErrors, setReplyErrors] = useState<CommentFormErrors>({});
-    const [replyCaptchaCode, setReplyCaptchaCode] = useState(() => generateCaptchaCode());
-
-    const replyCaptchaImage = useMemo(
-        () => (isReplying ? renderCaptchaDataUrl(replyCaptchaCode) : ''),
-        [isReplying, replyCaptchaCode]
-    );
 
     const initials = comment.author.slice(0, 2).toUpperCase();
     const draftAuthorLabel = replyAuthor.trim() || 'User';
     const draftInitials = draftAuthorLabel.slice(0, 2).toUpperCase();
 
     const resetReplyForm = () => {
-        setReplyAuthor('');
-        setReplyEmail('');
         setReplyHomePage('');
         setReplyCaptchaInput('');
         setReplyText('');
         setReplyAttachment(null);
         setReplyAttachmentError(null);
         setReplyErrors({});
-        setReplyCaptchaCode(generateCaptchaCode());
-    };
-
-    const refreshReplyCaptcha = () => {
-        setReplyCaptchaCode(generateCaptchaCode());
-        setReplyCaptchaInput('');
-        setReplyErrors((prev) => ({ ...prev, captcha: undefined }));
+        setReplyCaptchaRefreshKey((prev) => prev + 1);
     };
 
     const handleReplySubmit = (evt: React.FormEvent) => {
         evt.preventDefault();
-        const nextErrors = validateCommentForm(
-            {
-                author: replyAuthor,
-                email: replyEmail,
-                homePage: replyHomePage,
-                captcha: replyCaptchaInput,
-                text: replyText,
-            },
-            replyCaptchaCode
-        );
+        const nextErrors = validateCommentForm({
+            author: replyAuthor,
+            email: replyEmail,
+            homePage: replyHomePage,
+            captcha: replyCaptchaInput,
+            text: replyText,
+        });
 
         if (Object.keys(nextErrors).length > 0) {
             setReplyErrors(nextErrors);
@@ -140,6 +127,8 @@ export const Comment: React.FC<CommentProps> = ({
             homePage: replyHomePage.trim() || undefined,
             title: replyText.trim(),
             attachment: replyAttachment ?? undefined,
+            captcha: replyCaptchaInput.trim(),
+            captchaToken: replyCaptchaToken,
         });
 
         resetReplyForm();
@@ -195,26 +184,28 @@ export const Comment: React.FC<CommentProps> = ({
                 />
             </Button>
 
-            <Button
-                variant="unstyled"
-                title="Reply"
-                aria-label="Reply"
-                onClick={() => {
-                    setIsReplying((prev) => {
-                        if (!prev) {
-                            setReplyCaptchaCode(generateCaptchaCode());
-                            setReplyErrors({});
-                            setIsCollapsed(false);
-                        }
-                        return !prev;
-                    });
-                }}
-                className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 ${
-                    isReplying ? 'bg-slate-200 text-slate-900' : 'hover:text-slate-700'
-                }`}
-            >
-                <Reply className="h-4 w-4" strokeWidth={1.8} />
-            </Button>
+            {currentUser && (
+                <Button
+                    variant="unstyled"
+                    title="Reply"
+                    aria-label="Reply"
+                    onClick={() => {
+                        setIsReplying((prev) => {
+                            if (!prev) {
+                                setReplyCaptchaRefreshKey((k) => k + 1);
+                                setReplyErrors({});
+                                setIsCollapsed(false);
+                            }
+                            return !prev;
+                        });
+                    }}
+                    className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 ${
+                        isReplying ? 'bg-slate-200 text-slate-900' : 'hover:text-slate-700'
+                    }`}
+                >
+                    <Reply className="h-4 w-4" strokeWidth={1.8} />
+                </Button>
+            )}
 
             <Button
                 variant="unstyled"
@@ -229,49 +220,53 @@ export const Comment: React.FC<CommentProps> = ({
                 />
             </Button>
 
-            <Button
-                variant="unstyled"
-                title="Edit comment"
-                aria-label="Edit"
-                onClick={() => {
-                    setValue(comment.title);
-                    setEditAttachment(comment.attachment ?? null);
-                    setEditAttachmentError(null);
-                    setIsEditMode((prev) => !prev);
-                }}
-                className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
-            >
-                <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </Button>
+            {canModify && (
+                <>
+                    <Button
+                        variant="unstyled"
+                        title="Edit comment"
+                        aria-label="Edit"
+                        onClick={() => {
+                            setValue(comment.title);
+                            setEditAttachment(comment.attachment ?? null);
+                            setEditAttachmentError(null);
+                            setIsEditMode((prev) => !prev);
+                        }}
+                        className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-slate-700"
+                    >
+                        <Pencil className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    </Button>
 
-            <Button
-                variant="unstyled"
-                title="Remove comment"
-                aria-label="Remove"
-                onClick={() => {
-                    toast('Delete this comment?', {
-                        id: `delete-comment-${comment.id}`,
-                        description:
-                            comment.replies.length > 0
-                                ? 'This will also remove its nested replies.'
-                                : undefined,
-                        action: {
-                            label: 'Delete',
-                            onClick: () => {
-                                onRemoved(comment.id);
-                                toast.success('Comment deleted');
-                            },
-                        },
-                        cancel: {
-                            label: 'Cancel',
-                            onClick: () => {},
-                        },
-                    });
-                }}
-                className="cursor-pointer rounded p-1 transition hover:bg-rose-100 hover:text-rose-600"
-            >
-                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </Button>
+                    <Button
+                        variant="unstyled"
+                        title="Remove comment"
+                        aria-label="Remove"
+                        onClick={() => {
+                            toast('Delete this comment?', {
+                                id: `delete-comment-${comment.id}`,
+                                description:
+                                    comment.replies.length > 0
+                                        ? 'This will also remove its nested replies.'
+                                        : undefined,
+                                action: {
+                                    label: 'Delete',
+                                    onClick: () => {
+                                        onRemoved(comment.id);
+                                        toast.success('Comment deleted');
+                                    },
+                                },
+                                cancel: {
+                                    label: 'Cancel',
+                                    onClick: () => {},
+                                },
+                            });
+                        }}
+                        className="cursor-pointer rounded p-1 transition hover:bg-rose-100 hover:text-rose-600"
+                    >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    </Button>
+                </>
+            )}
         </div>
     );
 
@@ -280,8 +275,11 @@ export const Comment: React.FC<CommentProps> = ({
             <Button
                 variant="unstyled"
                 aria-label="Upvote"
+                aria-pressed={comment.userVote === 1}
                 onClick={() => onVote(comment.id, 1)}
-                className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-emerald-600"
+                className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-emerald-600 ${
+                    comment.userVote === 1 ? 'bg-emerald-50 text-emerald-600' : ''
+                }`}
             >
                 <ArrowUp className="h-4 w-4" strokeWidth={2} />
             </Button>
@@ -291,8 +289,11 @@ export const Comment: React.FC<CommentProps> = ({
             <Button
                 variant="unstyled"
                 aria-label="Downvote"
+                aria-pressed={comment.userVote === -1}
                 onClick={() => onVote(comment.id, -1)}
-                className="cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-rose-600"
+                className={`cursor-pointer rounded p-1 transition hover:bg-slate-200/70 hover:text-rose-600 ${
+                    comment.userVote === -1 ? 'bg-rose-50 text-rose-600' : ''
+                }`}
             >
                 <ArrowDown className="h-4 w-4" strokeWidth={2} />
             </Button>
@@ -441,20 +442,13 @@ export const Comment: React.FC<CommentProps> = ({
                                     type="text"
                                     autoComplete="username"
                                     required
-                                    autoFocus
+                                    disabled
                                     value={replyAuthor}
-                                    onChange={(evt) => {
-                                        setReplyAuthor(evt.target.value);
-                                        setReplyErrors((prev) => ({
-                                            ...prev,
-                                            author: undefined,
-                                        }));
-                                    }}
-                                    placeholder="Latin letters & digits"
-                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                                    placeholder="User name"
+                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                                 />
                                 {replyErrors.author && (
-                                    <p className="mt-1 text-xs text-rose-600">
+                                    <p className="text-xs text-rose-600">
                                         {replyErrors.author}
                                     </p>
                                 )}
@@ -473,19 +467,13 @@ export const Comment: React.FC<CommentProps> = ({
                                     type="email"
                                     autoComplete="email"
                                     required
+                                    disabled
                                     value={replyEmail}
-                                    onChange={(evt) => {
-                                        setReplyEmail(evt.target.value);
-                                        setReplyErrors((prev) => ({
-                                            ...prev,
-                                            email: undefined,
-                                        }));
-                                    }}
                                     placeholder="name@example.com"
-                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                                 />
                                 {replyErrors.email && (
-                                    <p className="mt-1 text-xs text-rose-600">
+                                    <p className="text-xs text-rose-600">
                                         {replyErrors.email}
                                     </p>
                                 )}
@@ -515,7 +503,7 @@ export const Comment: React.FC<CommentProps> = ({
                                     className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                                 />
                                 {replyErrors.homePage && (
-                                    <p className="mt-1 text-xs text-rose-600">
+                                    <p className="text-xs text-rose-600">
                                         {replyErrors.homePage}
                                     </p>
                                 )}
@@ -553,7 +541,7 @@ export const Comment: React.FC<CommentProps> = ({
                                 minHeightClass="min-h-20"
                             />
                             {replyErrors.text && (
-                                <p className="mt-1 text-xs text-rose-600">
+                                <p className="text-xs text-rose-600">
                                     {replyErrors.text}
                                 </p>
                             )}
@@ -567,55 +555,21 @@ export const Comment: React.FC<CommentProps> = ({
                             compact
                         />
 
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <label
-                                    htmlFor={`reply-captcha-${comment.id}`}
-                                    className="mb-1 block text-xs font-medium text-slate-600"
-                                >
-                                    CAPTCHA <span className="text-rose-500">*</span>
-                                </label>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <img
-                                        src={replyCaptchaImage}
-                                        alt="CAPTCHA"
-                                        width={150}
-                                        height={42}
-                                        className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
-                                    />
-                                    <Button
-                                        variant="unstyled"
-                                        onClick={refreshReplyCaptcha}
-                                        title="Refresh CAPTCHA"
-                                        aria-label="Refresh CAPTCHA"
-                                        className="cursor-pointer rounded border border-slate-200 bg-white p-3 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                                    >
-                                        <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
-                                    </Button>
-                                    <input
-                                        id={`reply-captcha-${comment.id}`}
-                                        name="captcha"
-                                        type="text"
-                                        required
-                                        autoComplete="off"
-                                        value={replyCaptchaInput}
-                                        onChange={(evt) => {
-                                            setReplyCaptchaInput(evt.target.value);
-                                            setReplyErrors((prev) => ({
-                                                ...prev,
-                                                captcha: undefined,
-                                            }));
-                                        }}
-                                        placeholder="Enter code"
-                                        className="w-36 rounded border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
-                                    />
-                                </div>
-                                {replyErrors.captcha && (
-                                    <p className="mt-1 text-xs text-rose-600">
-                                        {replyErrors.captcha}
-                                    </p>
-                                )}
-                            </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <CaptchaField
+                                id={`reply-captcha-${comment.id}`}
+                                value={replyCaptchaInput}
+                                error={replyErrors.captcha}
+                                refreshKey={replyCaptchaRefreshKey}
+                                onChange={(val) => {
+                                    setReplyCaptchaInput(val);
+                                    setReplyErrors((prev) => ({
+                                        ...prev,
+                                        captcha: undefined,
+                                    }));
+                                }}
+                                onTokenChange={setReplyCaptchaToken}
+                            />
 
                             <div className="flex items-center gap-2">
                                 <Button
@@ -629,9 +583,7 @@ export const Comment: React.FC<CommentProps> = ({
                                     Cancel
                                 </Button>
                                 <Button
-                                    type="submit"
-                                    className="px-3.5 py-1.5"
-                                >
+                                    type="submit"                                >
                                     Reply
                                 </Button>
                             </div>
@@ -701,7 +653,7 @@ export const Comment: React.FC<CommentProps> = ({
                     <td className="w-full p-3">
                         <div className="space-y-2.5">
                             {commentBody}
-                            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                                 {actionButtons}
                                 {voteControls}
                             </div>
@@ -731,7 +683,7 @@ export const Comment: React.FC<CommentProps> = ({
             id={`comment-${comment.id}`}
             className="w-full scroll-mt-6 target:rounded target:ring-2 target:ring-sky-300"
         >
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs bg-[#f4f6fa] px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xs bg-[#f4f6fa] px-3.5 py-2.5">
                 <div className="flex flex-wrap items-center gap-3">
                     <div
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-2 ring-white ${getAvatarStyle(

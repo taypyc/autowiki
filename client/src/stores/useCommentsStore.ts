@@ -1,12 +1,19 @@
 import create from 'zustand';
 import { toast } from 'sonner';
 
+import { parseApiError } from '@utils/api';
 import { getCommentsSocket } from '@utils/socket';
 import type { CommentAttachment } from '@utils/types';
 
+import { useAuthStore } from './useAuthStore';
 import type { Comment, CommentsStore } from './types';
 
 const API_BASE = '/api/comments';
+
+const getAuthHeaders = (): Record<string, string> => {
+    const token = useAuthStore.getState().token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 const hasCommentInTree = (comments: Comment[], id: string): boolean =>
     comments.some(
@@ -68,26 +75,21 @@ const removeFromTree = (comments: Comment[], id: string): Comment[] =>
 const voteInTree = (
     comments: Comment[],
     id: string,
-    votes: number
+    votes: number,
+    userVote?: 1 | -1 | null
 ): Comment[] =>
     comments.map((comment) => ({
         ...comment,
         votes: comment.id === id ? votes : comment.votes,
+        userVote:
+            comment.id === id && userVote !== undefined
+                ? userVote ?? undefined
+                : comment.userVote,
         replies:
             comment.replies.length > 0
-                ? voteInTree(comment.replies, id, votes)
+                ? voteInTree(comment.replies, id, votes, userVote)
                 : comment.replies,
     }));
-
-const parseError = async (res: Response): Promise<string> => {
-    try {
-        const data = await res.json();
-        if (typeof data?.message === 'string') return data.message;
-        if (Array.isArray(data?.message)) return data.message.join(', ');
-    } catch {
-    }
-    return `Request failed (${res.status})`;
-};
 
 export const useCommentsStore = create<CommentsStore>((set, get) => ({
     comments: [],
@@ -110,8 +112,10 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
             if (entityId) {
                 params.set('entityId', entityId);
             }
-            const res = await fetch(`${API_BASE}?${params.toString()}`);
-            if (!res.ok) throw new Error(await parseError(res));
+            const res = await fetch(`${API_BASE}?${params.toString()}`, {
+                headers: getAuthHeaders(),
+            });
+            if (!res.ok) throw new Error(await parseApiError(res));
             const data: Comment[] = await res.json();
             set({ comments: data, isLoading: false });
         } catch (err) {
@@ -204,6 +208,7 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    ...getAuthHeaders(),
                     ...(getCommentsSocket().id
                         ? { 'x-socket-id': getCommentsSocket().id! }
                         : {}),
@@ -217,9 +222,11 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
                     email: trimmedEmail,
                     homePage: payload.homePage?.trim() || undefined,
                     attachment: payload.attachment,
+                    captcha: payload.captcha,
+                    captchaToken: payload.captchaToken,
                 }),
             });
-            if (!res.ok) throw new Error(await parseError(res));
+            if (!res.ok) throw new Error(await parseApiError(res));
             const created: Comment = await res.json();
             const { comments } = get();
             if (!hasCommentInTree(comments, created.id)) {
@@ -251,10 +258,13 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         try {
             const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...getAuthHeaders(),
+                },
                 body: JSON.stringify(body),
             });
-            if (!res.ok) throw new Error(await parseError(res));
+            if (!res.ok) throw new Error(await parseApiError(res));
             const updated: Comment = await res.json();
             set({
                 comments: updateInTree(get().comments, id, updated),
@@ -270,8 +280,9 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         try {
             const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}`, {
                 method: 'DELETE',
+                headers: getAuthHeaders(),
             });
-            if (!res.ok) throw new Error(await parseError(res));
+            if (!res.ok) throw new Error(await parseApiError(res));
             set({
                 comments: removeFromTree(get().comments, id),
             });
@@ -286,13 +297,21 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         try {
             const res = await fetch(`${API_BASE}/${encodeURIComponent(id)}/vote`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...getAuthHeaders(),
+                },
                 body: JSON.stringify({ delta }),
             });
-            if (!res.ok) throw new Error(await parseError(res));
+            if (!res.ok) throw new Error(await parseApiError(res));
             const updated: Comment = await res.json();
             set({
-                comments: voteInTree(get().comments, id, updated.votes),
+                comments: voteInTree(
+                    get().comments,
+                    id,
+                    updated.votes,
+                    updated.userVote ?? null
+                ),
             });
         } catch (err) {
             toast.error(

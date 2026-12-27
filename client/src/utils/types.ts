@@ -28,5 +28,3 @@ export interface CommentFormErrors {
     captcha?: string;
     text?: string;
 }
-
-export type GenerateId = () => string;

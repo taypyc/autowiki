@@ -15,13 +15,15 @@ export interface CommentAttachment {
 
 export interface CreateCommentDto {
     title: string;
-    author: string;
-    email: string;
+    author?: string;
+    email?: string;
     homePage?: string;
     parentId?: string;
     entityType?: CommentEntityType;
     entityId?: string;
     attachment?: CommentAttachment;
+    captcha?: string;
+    captchaToken?: string;
 }
 
 export interface UpdateCommentDto {
@@ -37,12 +39,14 @@ export interface CommentNode {
     id: string;
     entityType: CommentEntityType;
     entityId?: string;
+    userId?: string;
     author: string;
     email: string;
     homePage?: string;
     title: string;
     createdAt: number;
     votes: number;
+    userVote?: 1 | -1;
     attachment?: CommentAttachment;
     replies: CommentNode[];
 }

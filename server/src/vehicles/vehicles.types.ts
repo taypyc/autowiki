@@ -78,3 +78,12 @@ export interface WikiStats {
     generations: number;
     comments: number;
 }
+
+export interface ListVehiclesQuery {
+    q?: string;
+    make?: string;
+    fuelType?: string;
+    bodyStyle?: string;
+    limit?: number;
+    offset?: number;
+}

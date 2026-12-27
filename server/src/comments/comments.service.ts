@@ -1,12 +1,22 @@
 import {
     BadRequestException,
+    ForbiddenException,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
+import type { JwtPayload } from '../auth/auth.types';
 import { DatabaseService } from '../database/database.service';
-import { CommentEntityType, CommentRow, comments } from '../database/schema';
+import {
+    CommentEntityType,
+    CommentRow,
+    comments,
+    commentVotes,
+} from '../database/schema';
+import { verifyCaptchaChallenge } from '../utils/captcha';
+import { sanitizeCommentHtml } from '../utils/html';
+import { EMAIL_REGEX, isValidHttpUrl } from '../utils/validation';
 import { CommentsGateway } from './comments.gateway';
 import {
     AttachmentMimeType,
@@ -17,8 +27,6 @@ import {
     VoteCommentDto,
 } from './comments.types';
 
-const ALPHANUMERIC_LATIN = /^[A-Za-z0-9]+$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_REGEX =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VALID_ENTITY_TYPES: readonly CommentEntityType[] = [
@@ -34,95 +42,6 @@ const ALLOWED_IMAGE_TYPES: readonly AttachmentMimeType[] = [
 ];
 const MAX_TEXT_BYTES = 100 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-
-const isValidHttpUrl = (raw: string): boolean => {
-    try {
-        const parsed = new URL(raw);
-        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-    } catch {
-        return false;
-    }
-};
-
-const escapeHtml = (text: string): string =>
-    text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-const escapeAttr = (text: string): string =>
-    escapeHtml(text).replace(/"/g, '&quot;');
-
-const readAttr = (attrs: string, name: string): string => {
-    const match = attrs.match(
-        new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
-    );
-    return (match?.[1] ?? match?.[2] ?? match?.[3] ?? '').trim();
-};
-
-const sanitizeCommentHtml = (raw: string): string => {
-    const tokenRegex = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
-    const openStack: string[] = [];
-    let result = '';
-    let lastIndex = 0;
-
-    for (const match of raw.matchAll(tokenRegex)) {
-        const index = match.index ?? 0;
-        if (index > lastIndex) {
-            result += raw.slice(lastIndex, index);
-        }
-        lastIndex = index + match[0].length;
-
-        const isClosing = match[0].startsWith('</');
-        const tag = match[1].toLowerCase();
-        const rawAttrs = match[2] ?? '';
-
-        if (tag === 'code' || tag === 'i' || tag === 'strong') {
-            if (isClosing) {
-                const pos = openStack.lastIndexOf(tag);
-                if (pos >= 0) {
-                    while (openStack.length > pos) {
-                        result += `</${openStack.pop()}>`;
-                    }
-                }
-            } else {
-                openStack.push(tag);
-                result += `<${tag}>`;
-            }
-            continue;
-        }
-
-        if (tag === 'a') {
-            if (isClosing) {
-                const pos = openStack.lastIndexOf('a');
-                if (pos >= 0) {
-                    while (openStack.length > pos) {
-                        result += `</${openStack.pop()}>`;
-                    }
-                }
-            } else {
-                const href = readAttr(rawAttrs, 'href');
-                const title = readAttr(rawAttrs, 'title');
-                if (isValidHttpUrl(href)) {
-                    const attrs = [`href="${escapeAttr(href)}"`];
-                    if (title) attrs.push(`title="${escapeAttr(title)}"`);
-                    openStack.push('a');
-                    result += `<a ${attrs.join(' ')}>`;
-                }
-            }
-        }
-    }
-
-    if (lastIndex < raw.length) {
-        result += raw.slice(lastIndex);
-    }
-
-    while (openStack.length > 0) {
-        result += `</${openStack.pop()}>`;
-    }
-
-    return result.trim();
-};
 
 const validateAttachment = (
     raw?: CommentAttachment
@@ -182,6 +101,7 @@ const toNode = (row: CommentRow): CommentNode => ({
     id: row.id,
     entityType: row.entityType,
     entityId: row.entityId ?? undefined,
+    userId: row.userId ?? undefined,
     author: row.author,
     email: row.email,
     homePage: row.homePage ?? undefined,
@@ -210,10 +130,13 @@ export class CommentsService {
         private readonly commentsGateway: CommentsGateway
     ) {}
 
-    async findAll(filter?: {
-        entityType?: CommentEntityType;
-        entityId?: string;
-    }): Promise<CommentNode[]> {
+    async findAll(
+        filter?: {
+            entityType?: CommentEntityType;
+            entityId?: string;
+        },
+        userId?: string
+    ): Promise<CommentNode[]> {
         const entityType: CommentEntityType = filter?.entityType ?? 'global';
         if (!VALID_ENTITY_TYPES.includes(entityType)) {
             throw new BadRequestException('Invalid entityType.');
@@ -240,11 +163,40 @@ export class CommentsService {
             .where(condition)
             .orderBy(asc(comments.createdAt));
 
+        const userVoteByComment = new Map<string, 1 | -1>();
+        if (userId && rows.length > 0) {
+            const voteRows = await this.database.db
+                .select({
+                    commentId: commentVotes.commentId,
+                    delta: commentVotes.delta,
+                })
+                .from(commentVotes)
+                .where(
+                    and(
+                        eq(commentVotes.userId, userId),
+                        inArray(
+                            commentVotes.commentId,
+                            rows.map((r) => r.id)
+                        )
+                    )
+                );
+            for (const v of voteRows) {
+                if (v.delta === 1 || v.delta === -1) {
+                    userVoteByComment.set(v.commentId, v.delta);
+                }
+            }
+        }
+
         const nodeMap = new Map<string, CommentNode>();
         const roots: CommentNode[] = [];
 
         for (const row of rows) {
-            nodeMap.set(row.id, toNode(row));
+            const node = toNode(row);
+            const userVote = userVoteByComment.get(row.id);
+            if (userVote) {
+                node.userVote = userVote;
+            }
+            nodeMap.set(row.id, node);
         }
 
         for (const row of rows) {
@@ -261,10 +213,11 @@ export class CommentsService {
 
     async create(
         dto: CreateCommentDto,
-        excludeSocketId?: string
+        excludeSocketId?: string,
+        user?: JwtPayload
     ): Promise<CommentNode> {
-        const author = dto.author?.trim() ?? '';
-        const email = dto.email?.trim() ?? '';
+        const author = (user?.name ?? dto.author ?? '').trim();
+        const email = (user?.email ?? dto.email ?? '').trim();
         const title = sanitizeCommentHtml(dto.title?.trim() ?? '');
         const homePage = dto.homePage?.trim() || null;
         const parentId = dto.parentId?.trim() || null;
@@ -272,10 +225,11 @@ export class CommentsService {
         let entityType: CommentEntityType = dto.entityType ?? 'global';
         let entityId: string | null = dto.entityId?.trim() || null;
 
-        if (!author || !ALPHANUMERIC_LATIN.test(author)) {
-            throw new BadRequestException(
-                'User Name is required and must contain only Latin letters and digits.'
-            );
+        if (!verifyCaptchaChallenge(dto.captchaToken, dto.captcha)) {
+            throw new BadRequestException('Invalid or expired CAPTCHA.');
+        }
+        if (!author) {
+            throw new BadRequestException('User Name is required.');
         }
         if (!email || !EMAIL_REGEX.test(email)) {
             throw new BadRequestException('A valid E-mail address is required.');
@@ -328,6 +282,7 @@ export class CommentsService {
                 entityType,
                 entityId,
                 parentId,
+                userId: user?.sub ?? null,
                 author,
                 email,
                 homePage,
@@ -348,10 +303,27 @@ export class CommentsService {
         return node;
     }
 
-    async update(id: string, dto: UpdateCommentDto): Promise<CommentNode> {
+    async update(
+        id: string,
+        dto: UpdateCommentDto,
+        userId: string
+    ): Promise<CommentNode> {
         const title = sanitizeCommentHtml(dto.title?.trim() ?? '');
         if (!title) {
             throw new BadRequestException('Text is required.');
+        }
+
+        const [existing] = await this.database.db
+            .select({ id: comments.id, userId: comments.userId })
+            .from(comments)
+            .where(eq(comments.id, id))
+            .limit(1);
+
+        if (!existing) {
+            throw new NotFoundException('Comment not found.');
+        }
+        if (existing.userId !== userId) {
+            throw new ForbiddenException('You can only edit your own comments.');
         }
 
         const updates: Partial<typeof comments.$inferInsert> = { title };
@@ -372,16 +344,25 @@ export class CommentsService {
             .where(eq(comments.id, id))
             .returning();
 
-        if (!updated) {
-            throw new NotFoundException('Comment not found.');
-        }
-
         const node = toNode(updated);
         this.commentsGateway.emitCommentUpdated(node);
         return node;
     }
 
-    async remove(id: string): Promise<{ deleted: true }> {
+    async remove(id: string, userId: string): Promise<{ deleted: true }> {
+        const [existing] = await this.database.db
+            .select({ id: comments.id, userId: comments.userId })
+            .from(comments)
+            .where(eq(comments.id, id))
+            .limit(1);
+
+        if (!existing) {
+            throw new NotFoundException('Comment not found.');
+        }
+        if (existing.userId !== userId) {
+            throw new ForbiddenException('You can only delete your own comments.');
+        }
+
         const [deleted] = await this.database.db
             .delete(comments)
             .where(eq(comments.id, id))
@@ -391,10 +372,6 @@ export class CommentsService {
                 entityId: comments.entityId,
             });
 
-        if (!deleted) {
-            throw new NotFoundException('Comment not found.');
-        }
-
         this.commentsGateway.emitCommentDeleted(
             deleted.entityType,
             deleted.entityId,
@@ -403,22 +380,77 @@ export class CommentsService {
         return { deleted: true };
     }
 
-    async vote(id: string, dto: VoteCommentDto): Promise<CommentNode> {
+    async vote(
+        id: string,
+        dto: VoteCommentDto,
+        userId: string
+    ): Promise<CommentNode> {
         if (dto.delta !== 1 && dto.delta !== -1) {
             throw new BadRequestException('Vote delta must be 1 or -1.');
         }
+        const delta: 1 | -1 = dto.delta;
 
-        const [updated] = await this.database.db
-            .update(comments)
-            .set({ votes: sql`${comments.votes} + ${dto.delta}` })
-            .where(eq(comments.id, id))
-            .returning();
+        const result = await this.database.db.transaction(async (tx) => {
+            const [target] = await tx
+                .select({ id: comments.id })
+                .from(comments)
+                .where(eq(comments.id, id))
+                .limit(1);
 
-        if (!updated) {
-            throw new NotFoundException('Comment not found.');
+            if (!target) {
+                throw new NotFoundException('Comment not found.');
+            }
+
+            const [existing] = await tx
+                .select({
+                    id: commentVotes.id,
+                    delta: commentVotes.delta,
+                })
+                .from(commentVotes)
+                .where(
+                    and(
+                        eq(commentVotes.commentId, id),
+                        eq(commentVotes.userId, userId)
+                    )
+                )
+                .limit(1);
+
+            let scoreDiff: number = delta;
+            let userVote: 1 | -1 | undefined = delta;
+
+            if (!existing) {
+                await tx.insert(commentVotes).values({
+                    commentId: id,
+                    userId,
+                    delta,
+                });
+            } else if (existing.delta === delta) {
+                await tx
+                    .delete(commentVotes)
+                    .where(eq(commentVotes.id, existing.id));
+                scoreDiff = -delta;
+                userVote = undefined;
+            } else {
+                await tx
+                    .update(commentVotes)
+                    .set({ delta })
+                    .where(eq(commentVotes.id, existing.id));
+                scoreDiff = delta * 2;
+            }
+
+            const [updated] = await tx
+                .update(comments)
+                .set({ votes: sql`${comments.votes} + ${scoreDiff}` })
+                .where(eq(comments.id, id))
+                .returning();
+
+            return { updated, userVote };
+        });
+
+        const node = toNode(result.updated);
+        if (result.userVote) {
+            node.userVote = result.userVote;
         }
-
-        const node = toNode(updated);
         this.commentsGateway.emitCommentVoted(node);
         return node;
     }

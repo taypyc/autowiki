@@ -4,8 +4,7 @@ import { Pool } from 'pg';
 
 import * as schema from '../database/schema';
 
-const USER_AGENT =
-    'AutoWiki/1.0 (https://github.com/taypyc/My-Comments-App; open-data-etl)';
+const USER_AGENT = 'AutoWiki/1.0 (https://github.com/taypyc/autowiki)';
 
 const slugify = (input: string): string =>
     input

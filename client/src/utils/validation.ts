@@ -13,16 +13,13 @@ export const isValidHttpUrl = (raw: string): boolean => {
 };
 
 export const validateCommentForm = (
-    values: CommentFormValues,
-    expectedCaptcha: string
+    values: CommentFormValues
 ): CommentFormErrors => {
     const errors: CommentFormErrors = {};
 
     const author = values.author.trim();
     if (!author) {
         errors.author = 'User Name is required.';
-    } else if (!ALPHANUMERIC_LATIN.test(author)) {
-        errors.author = 'Use only Latin letters and digits.';
     }
 
     const email = values.email.trim();
@@ -42,8 +39,6 @@ export const validateCommentForm = (
         errors.captcha = 'CAPTCHA is required.';
     } else if (!ALPHANUMERIC_LATIN.test(captcha)) {
         errors.captcha = 'Use only Latin letters and digits.';
-    } else if (captcha.toUpperCase() !== expectedCaptcha.toUpperCase()) {
-        errors.captcha = 'CAPTCHA does not match.';
     }
 
     const plainText = values.text.replace(/<[^>]*>/g, '').trim();

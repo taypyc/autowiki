@@ -30,6 +30,7 @@ services:
     environment:
       PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-autowiki_user}:${POSTGRES_PASSWORD:-autowiki_pass}@postgres:5432/${POSTGRES_DB:-autowiki_db}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "${API_PORT:-4000}:4000"
 

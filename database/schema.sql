@@ -105,11 +105,24 @@ CREATE TABLE IF NOT EXISTS `vehicle_media` (
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` CHAR(36) NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `name` VARCHAR(100) NOT NULL,
+    `password_hash` TEXT NOT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE INDEX `uq_users_email` (`email` ASC)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `comments` (
     `id` CHAR(36) NOT NULL,
     `entity_type` VARCHAR(32) NOT NULL DEFAULT 'global',
     `entity_id` CHAR(36) NULL DEFAULT NULL,
     `parent_id` CHAR(36) NULL DEFAULT NULL,
+    `user_id` CHAR(36) NULL DEFAULT NULL,
     `author` VARCHAR(100) NOT NULL,
     `email` VARCHAR(255) NOT NULL,
     `home_page` TEXT NULL DEFAULT NULL,
@@ -122,11 +135,40 @@ CREATE TABLE IF NOT EXISTS `comments` (
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     INDEX `idx_comments_parent_id` (`parent_id` ASC),
+    INDEX `idx_comments_user_id` (`user_id` ASC),
     INDEX `idx_comments_created_at` (`created_at` DESC),
     INDEX `idx_comments_entity` (`entity_type` ASC, `entity_id` ASC, `created_at` DESC),
     CONSTRAINT `fk_comments_parent_id`
         FOREIGN KEY (`parent_id`)
         REFERENCES `comments` (`id`)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT `fk_comments_user_id`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `comment_votes` (
+    `id` CHAR(36) NOT NULL,
+    `comment_id` CHAR(36) NOT NULL,
+    `user_id` CHAR(36) NOT NULL,
+    `delta` INT NOT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE INDEX `uq_comment_votes_comment_user` (`comment_id` ASC, `user_id` ASC),
+    INDEX `idx_comment_votes_user_id` (`user_id` ASC),
+    CONSTRAINT `fk_comment_votes_comment_id`
+        FOREIGN KEY (`comment_id`)
+        REFERENCES `comments` (`id`)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT `fk_comment_votes_user_id`
+        FOREIGN KEY (`user_id`)
+        REFERENCES `users` (`id`)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 ) ENGINE = InnoDB

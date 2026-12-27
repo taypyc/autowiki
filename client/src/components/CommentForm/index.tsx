@@ -1,11 +1,11 @@
-import React, { useState, useId, useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { useId, useState } from 'react';
 
 import type { CommentAttachment, CommentFormErrors } from '@utils/types';
+import { useAuthStore } from '@stores/useAuthStore';
 import { Button } from '@components/Button';
+import { CaptchaField } from '@components/CaptchaField';
 import { DropZone } from '@components/DropZone';
 import { RichTextEditor } from '@components/RichTextEditor';
-import { generateCaptchaCode, renderCaptchaDataUrl } from '@utils/captcha';
 import { validateCommentForm } from '@utils/validation';
 
 import type { CommentFormProps } from './types';
@@ -16,30 +16,27 @@ export const CommentForm: React.FC<CommentFormProps> = ({
     submitLabel = 'Post comment',
 }) => {
     const idPrefix = useId();
-    const [author, setAuthor] = useState('');
-    const [email, setEmail] = useState('');
+    const user = useAuthStore((state) => state.user);
+    const author = user?.name ?? '';
+    const email = user?.email ?? '';
     const [homePage, setHomePage] = useState('');
     const [captchaInput, setCaptchaInput] = useState('');
+    const [captchaToken, setCaptchaToken] = useState('');
+    const [captchaRefreshKey, setCaptchaRefreshKey] = useState(0);
     const [text, setText] = useState('');
     const [attachment, setAttachment] = useState<CommentAttachment | null>(null);
     const [attachmentError, setAttachmentError] = useState<string | null>(null);
     const [errors, setErrors] = useState<CommentFormErrors>({});
-    const [captchaCode, setCaptchaCode] = useState(() => generateCaptchaCode());
-
-    const captchaImage = useMemo(() => renderCaptchaDataUrl(captchaCode), [captchaCode]);
-
-    const refreshCaptcha = () => {
-        setCaptchaCode(generateCaptchaCode());
-        setCaptchaInput('');
-        setErrors((prev) => ({ ...prev, captcha: undefined }));
-    };
 
     const handleSubmit = (evt: React.FormEvent) => {
         evt.preventDefault();
-        const nextErrors = validateCommentForm(
-            { author, email, homePage, captcha: captchaInput, text },
-            captchaCode
-        );
+        const nextErrors = validateCommentForm({
+            author,
+            email,
+            homePage,
+            captcha: captchaInput,
+            text,
+        });
         if (Object.keys(nextErrors).length > 0) {
             setErrors(nextErrors);
             return;
@@ -51,17 +48,17 @@ export const CommentForm: React.FC<CommentFormProps> = ({
             homePage: homePage.trim() || undefined,
             title: text.trim(),
             attachment: attachment ?? undefined,
+            captcha: captchaInput.trim(),
+            captchaToken,
         });
 
-        setAuthor('');
-        setEmail('');
         setHomePage('');
         setCaptchaInput('');
         setText('');
         setAttachment(null);
         setAttachmentError(null);
         setErrors({});
-        setCaptchaCode(generateCaptchaCode());
+        setCaptchaRefreshKey((prev) => prev + 1);
     };
 
     return (
@@ -84,16 +81,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         type="text"
                         autoComplete="username"
                         required
+                        disabled
                         value={author}
-                        onChange={(evt) => {
-                            setAuthor(evt.target.value);
-                            setErrors((prev) => ({ ...prev, author: undefined }));
-                        }}
-                        placeholder="Latin letters & digits"
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                        placeholder="User name"
+                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                     />
                     {errors.author && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.author}</p>
+                        <p className="text-xs text-rose-600">{errors.author}</p>
                     )}
                 </div>
 
@@ -110,16 +104,13 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         type="email"
                         autoComplete="email"
                         required
+                        disabled
                         value={email}
-                        onChange={(evt) => {
-                            setEmail(evt.target.value);
-                            setErrors((prev) => ({ ...prev, email: undefined }));
-                        }}
                         placeholder="name@example.com"
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
+                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                     />
                     {errors.email && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.email}</p>
+                        <p className="text-xs text-rose-600">{errors.email}</p>
                     )}
                 </div>
 
@@ -144,7 +135,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                         className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
                     />
                     {errors.homePage && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.homePage}</p>
+                        <p className="text-xs text-rose-600">{errors.homePage}</p>
                     )}
                 </div>
             </div>
@@ -170,7 +161,7 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                     placeholder={placeholder}
                 />
                 {errors.text && (
-                    <p className="mt-1 text-xs text-rose-600">{errors.text}</p>
+                    <p className="text-xs text-rose-600">{errors.text}</p>
                 )}
             </div>
 
@@ -181,55 +172,22 @@ export const CommentForm: React.FC<CommentFormProps> = ({
                 onError={setAttachmentError}
             />
 
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-captcha`}
-                        className="mb-1 block text-xs font-medium text-slate-600"
-                    >
-                        CAPTCHA <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <img
-                            src={captchaImage}
-                            alt="CAPTCHA"
-                            width={150}
-                            height={42}
-                            className="h-10.5 w-37.5 rounded border border-slate-200 select-none"
-                        />
-                        <Button
-                            variant="unstyled"
-                            onClick={refreshCaptcha}
-                            title="Refresh CAPTCHA"
-                            aria-label="Refresh CAPTCHA"
-                            className="cursor-pointer rounded border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                        >
-                            <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
-                        </Button>
-                        <input
-                            id={`${idPrefix}-captcha`}
-                            name="captcha"
-                            type="text"
-                            required
-                            autoComplete="off"
-                            value={captchaInput}
-                            onChange={(evt) => {
-                                setCaptchaInput(evt.target.value);
-                                setErrors((prev) => ({ ...prev, captcha: undefined }));
-                            }}
-                            placeholder="Enter code"
-                            className="w-36 rounded border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
-                        />
-                    </div>
-                    {errors.captcha && (
-                        <p className="mt-1 text-xs text-rose-600">{errors.captcha}</p>
-                    )}
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <CaptchaField
+                    id={`${idPrefix}-captcha`}
+                    value={captchaInput}
+                    error={errors.captcha}
+                    refreshKey={captchaRefreshKey}
+                    onChange={(val) => {
+                        setCaptchaInput(val);
+                        setErrors((prev) => ({ ...prev, captcha: undefined }));
+                    }}
+                    onTokenChange={setCaptchaToken}
+                />
 
                 <Button
                     type="submit"
                     aria-label={submitLabel}
-                    className="px-4 py-2"
                 >
                     {submitLabel}
                 </Button>

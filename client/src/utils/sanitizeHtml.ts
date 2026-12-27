@@ -1,5 +1,13 @@
-import { escapeAttr, escapeHtml } from '@utils/htmlEscape';
 import { isValidHttpUrl } from '@utils/validation';
+
+const escapeHtml = (text: string): string =>
+    text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+const escapeAttr = (text: string): string =>
+    escapeHtml(text).replace(/"/g, '&quot;');
 
 const serializeNode = (node: Node, forRender: boolean): string => {
     if (node.nodeType === Node.TEXT_NODE) {

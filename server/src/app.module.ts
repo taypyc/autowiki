@@ -1,6 +1,8 @@
 import { Controller, Get, Module } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 
+import { AuthModule } from './auth/auth.module';
+import { CaptchaModule } from './captcha/captcha.module';
 import { DatabaseModule } from './database/database.module';
 import { DatabaseService } from './database/database.service';
 import { CommentsModule } from './comments/comments.module';
@@ -18,7 +20,13 @@ class HealthController {
 }
 
 @Module({
-    imports: [DatabaseModule, CommentsModule, VehiclesModule],
+    imports: [
+        DatabaseModule,
+        AuthModule,
+        CaptchaModule,
+        CommentsModule,
+        VehiclesModule,
+    ],
     controllers: [HealthController],
 })
 export class AppModule {}

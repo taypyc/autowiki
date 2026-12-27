@@ -45,7 +45,8 @@ export const useVehiclesStore = create<VehiclesStore>((set, get) => ({
             if (!res.ok) return;
             const stats: WikiStats = await res.json();
             set({ stats });
-        } catch {
+        } catch (err) {
+            console.error('Failed to load catalog stats:', err);
         }
     },
 
@@ -55,7 +56,8 @@ export const useVehiclesStore = create<VehiclesStore>((set, get) => ({
             if (!res.ok) return;
             const makes: MakeSummary[] = await res.json();
             set({ makes });
-        } catch {
+        } catch (err) {
+            console.error('Failed to load makes:', err);
         }
     },
 

@@ -11,20 +11,12 @@ import {
 } from '../database/schema';
 import { CURATED_OPEN_VEHICLES } from './curated-seed.data';
 import {
+    ListVehiclesQuery,
     MakeSummary,
     VehicleDetail,
     VehiclesListResponse,
     WikiStats,
 } from './vehicles.types';
-
-export interface ListVehiclesQuery {
-    q?: string;
-    make?: string;
-    fuelType?: string;
-    bodyStyle?: string;
-    limit?: number;
-    offset?: number;
-}
 
 @Injectable()
 export class VehiclesService implements OnModuleInit {

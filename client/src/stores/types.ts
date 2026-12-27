@@ -6,12 +6,14 @@ export interface Comment {
     id: string;
     entityType: CommentEntityType;
     entityId?: string;
+    userId?: string;
     author: string;
     email: string;
     homePage?: string;
     title: string;
     createdAt: number;
     votes: number;
+    userVote?: 1 | -1;
     attachment?: CommentAttachment;
     replies: Comment[];
 }
@@ -25,6 +27,8 @@ export interface CreateCommentPayload {
     entityType?: CommentEntityType;
     entityId?: string;
     attachment?: CommentAttachment;
+    captcha?: string;
+    captchaToken?: string;
 }
 
 export interface CommentsStore {
@@ -152,4 +156,34 @@ export interface VehiclesStore {
     fetchVehicles: (override?: Partial<VehicleFilters>) => Promise<void>;
     fetchVehicleBySlug: (slug: string) => Promise<void>;
     clearSelectedVehicle: () => void;
+}
+
+export interface AuthUser {
+    id: string;
+    email: string;
+    name: string;
+    createdAt: number;
+}
+
+export interface AuthStore {
+    user: AuthUser | null;
+    token: string | null;
+    isLoading: boolean;
+    error: string | null;
+    hydrate: () => Promise<void>;
+    signIn: (
+        email: string,
+        password: string,
+        captcha: string,
+        captchaToken: string
+    ) => Promise<boolean>;
+    signUp: (
+        name: string,
+        email: string,
+        password: string,
+        captcha: string,
+        captchaToken: string
+    ) => Promise<boolean>;
+    signOut: () => void;
+    clearError: () => void;
 }

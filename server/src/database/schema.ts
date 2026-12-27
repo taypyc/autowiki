@@ -151,6 +151,9 @@ export const comments = pgTable(
         parentId: uuid('parent_id').references((): AnyPgColumn => comments.id, {
             onDelete: 'cascade',
         }),
+        userId: uuid('user_id').references(() => users.id, {
+            onDelete: 'set null',
+        }),
         author: varchar('author', { length: 100 }).notNull(),
         email: varchar('email', { length: 255 }).notNull(),
         homePage: text('home_page'),
@@ -175,9 +178,45 @@ export const comments = pgTable(
     ]
 );
 
+export const users = pgTable('users', {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: varchar('email', { length: 255 }).notNull().unique(),
+    name: varchar('name', { length: 100 }).notNull(),
+    passwordHash: text('password_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+        .notNull()
+        .defaultNow(),
+});
+
+export const commentVotes = pgTable(
+    'comment_votes',
+    {
+        id: uuid('id').primaryKey().defaultRandom(),
+        commentId: uuid('comment_id')
+            .notNull()
+            .references(() => comments.id, { onDelete: 'cascade' }),
+        userId: uuid('user_id')
+            .notNull()
+            .references(() => users.id, { onDelete: 'cascade' }),
+        delta: integer('delta').notNull(),
+        createdAt: timestamp('created_at', { withTimezone: true })
+            .notNull()
+            .defaultNow(),
+    },
+    (table) => [
+        uniqueIndex('uq_comment_votes_comment_user').on(
+            table.commentId,
+            table.userId
+        ),
+    ]
+);
+
 export type MakeRow = typeof makes.$inferSelect;
 export type ModelRow = typeof models.$inferSelect;
 export type GenerationRow = typeof generations.$inferSelect;
 export type VehicleMediaRow = typeof vehicleMedia.$inferSelect;
 export type CommentRow = typeof comments.$inferSelect;
 export type NewCommentRow = typeof comments.$inferInsert;
+export type CommentVoteRow = typeof commentVotes.$inferSelect;
+export type UserRow = typeof users.$inferSelect;
+export type NewUserRow = typeof users.$inferInsert;

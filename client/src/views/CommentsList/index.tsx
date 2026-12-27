@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, MessageSquare } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
+import { useAuthStore } from '@stores/useAuthStore';
 import { useCommentsStore } from '@stores/useCommentsStore';
 import { Button } from '@components/Button';
 import { CommentForm } from '@components/CommentForm';
@@ -13,6 +15,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
     entityId = null,
     heading = 'Comments',
 }) => {
+    const user = useAuthStore((state) => state.user);
     const [
         comments,
         isLoading,
@@ -103,15 +106,27 @@ export const CommentsList: React.FC<CommentsListProps> = ({
             </div>
 
             <div className="mb-8">
-                <CommentForm
-                    onSubmit={(payload) => {
-                        createComment({
-                            ...payload,
-                            entityType,
-                            entityId: entityId ?? undefined,
-                        });
-                    }}
-                />
+                {user ? (
+                    <CommentForm
+                        onSubmit={(payload) => {
+                            createComment({
+                                ...payload,
+                                entityType,
+                                entityId: entityId ?? undefined,
+                            });
+                        }}
+                    />
+                ) : (
+                    <div className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-white px-4 py-3 text-sm text-stone-600">
+                        <span>Sign in to post a comment, reply, or vote.</span>
+                        <Link
+                            to="/auth"
+                            className="shrink-0 rounded bg-slate-800 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700"
+                        >
+                            Sign in
+                        </Link>
+                    </div>
+                )}
             </div>
 
             <div>
