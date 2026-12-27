@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "JWT_SECRET", "CORS_ORIGIN", "VITE_WS_URL", "VERCEL"],
       "outputs": ["dist/**"]
     },
     "dev": {
