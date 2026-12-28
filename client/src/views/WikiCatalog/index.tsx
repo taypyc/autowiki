@@ -74,9 +74,9 @@ export const WikiCatalog: React.FC = () => {
     return (
         <main className="mx-auto max-w-7xl px-4 py-6">
             <title>AutoWiki</title>
-            <div className="mb-6 flex flex-col gap-3 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-6 flex flex-col gap-3 border-b border-black/8 pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-stone-900">
+                    <h1 className="text-3xl font-semibold tracking-tight text-stone-950">
                         Vehicles
                     </h1>
                     <p className="mt-1 text-sm text-stone-500">
@@ -85,7 +85,7 @@ export const WikiCatalog: React.FC = () => {
                 </div>
 
                 {stats && (
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-stone-500 tabular-nums">
                         <strong className="font-semibold text-stone-700">
                             {stats.makes}
                         </strong>{' '}
@@ -128,14 +128,14 @@ export const WikiCatalog: React.FC = () => {
                                 <Button
                                     variant="unstyled"
                                     onClick={() => fetchVehicles({ make: '' })}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded px-2.5 py-1.5 text-left transition ${
+                                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition duration-100 ease-out active:scale-[0.98] motion-reduce:active:scale-100 ${
                                         !filters.make
-                                            ? 'bg-sky-50 font-medium text-sky-800'
-                                            : 'text-stone-700 hover:bg-stone-100'
+                                            ? 'bg-sky-500/12 font-medium text-sky-800'
+                                            : 'text-stone-700 hover:bg-black/4'
                                     }`}
                                 >
                                     <span>All Makes</span>
-                                    <span className="text-xs text-stone-400">
+                                    <span className="text-xs text-stone-400 tabular-nums">
                                         {stats?.generations ?? total}
                                     </span>
                                 </Button>
@@ -147,16 +147,16 @@ export const WikiCatalog: React.FC = () => {
                                         onClick={() =>
                                             fetchVehicles({ make: make.slug })
                                         }
-                                        className={`flex w-full cursor-pointer items-center justify-between rounded px-2.5 py-1.5 text-left transition ${
+                                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition duration-100 ease-out active:scale-[0.98] motion-reduce:active:scale-100 ${
                                             filters.make === make.slug
-                                                ? 'bg-sky-50 font-medium text-sky-800'
-                                                : 'text-stone-700 hover:bg-stone-100'
+                                                ? 'bg-sky-500/12 font-medium text-sky-800'
+                                                : 'text-stone-700 hover:bg-black/4'
                                         }`}
                                     >
                                         <span className="truncate">
                                             {make.name}
                                         </span>
-                                        <span className="ml-2 text-xs text-stone-400">
+                                        <span className="ml-2 text-xs text-stone-400 tabular-nums">
                                             {make.generationCount}
                                         </span>
                                     </Button>
@@ -244,13 +244,13 @@ export const WikiCatalog: React.FC = () => {
                                 value={filters.q}
                                 onChange={(e) => setFilter('q', e.target.value)}
                                 placeholder="Search by make, model, or QID..."
-                                className="w-full rounded-md border border-stone-300 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-xl border border-black/8 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
                             />
                         </div>
                         <Button
                             type="submit"
                             variant="unstyled"
-                            className="cursor-pointer rounded-md border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-800 hover:bg-sky-100"
+                            className="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition duration-100 ease-out hover:bg-stone-800 active:scale-[0.97] motion-reduce:active:scale-100"
                         >
                             Search
                         </Button>
@@ -258,7 +258,7 @@ export const WikiCatalog: React.FC = () => {
                             <Button
                                 variant="unstyled"
                                 onClick={handleReset}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 hover:bg-stone-100"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-black/8 bg-white px-3 py-2 text-sm text-stone-600 transition duration-100 ease-out hover:bg-stone-100 active:scale-[0.97] motion-reduce:active:scale-100"
                             >
                                 <X className="h-3.5 w-3.5" />
                                 Reset
@@ -287,12 +287,12 @@ export const WikiCatalog: React.FC = () => {
                             Nothing found.
                         </div>
                     ) : (
-                        <div className="divide-y divide-stone-200 overflow-hidden rounded-md border border-stone-200 bg-white">
+                        <div className="divide-y divide-black/6 overflow-hidden rounded-2xl border border-black/6 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                             {vehicles.map((vehicle) => (
                                 <Link
                                     key={vehicle.id}
                                     to={`/vehicles/${encodeURIComponent(vehicle.slug)}`}
-                                    className="group flex w-full items-start gap-4 px-4 py-4 text-left transition hover:bg-stone-50/80"
+                                    className="group flex w-full items-start gap-4 px-5 py-4 text-left transition duration-100 ease-out hover:bg-stone-50/90 active:bg-stone-100/80"
                                 >
                                     {vehicle.primaryImageUrl ? (
                                         <img

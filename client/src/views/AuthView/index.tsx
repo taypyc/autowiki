@@ -73,21 +73,29 @@ export const AuthView: React.FC = () => {
     };
 
     return (
-        <main className="mx-auto max-w-md px-4 py-12">
+        <main className="mx-auto max-w-md px-4 py-14">
             <title>{mode === 'signin' ? 'Sign In - AutoWiki' : 'Sign Up - AutoWiki'}</title>
-            <div className="rounded-md border border-stone-200 bg-white p-6">
-                <div className="mb-5 flex gap-2 border-b border-stone-200 pb-3">
+            <div className="rounded-2xl border border-black/6 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-stone-200/70 p-1">
                     <Button
-                        variant={mode === 'signin' ? 'default' : 'secondary'}
+                        variant="unstyled"
                         onClick={() => switchMode('signin')}
-                        className="py-1.5"
+                        className={`cursor-pointer rounded-lg py-1.5 text-sm font-medium transition duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 ${
+                            mode === 'signin'
+                                ? 'bg-white text-stone-950 shadow-xs'
+                                : 'text-stone-600 hover:text-stone-900'
+                        }`}
                     >
                         Sign in
                     </Button>
                     <Button
-                        variant={mode === 'signup' ? 'default' : 'secondary'}
+                        variant="unstyled"
                         onClick={() => switchMode('signup')}
-                        className="py-1.5"
+                        className={`cursor-pointer rounded-lg py-1.5 text-sm font-medium transition duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 ${
+                            mode === 'signup'
+                                ? 'bg-white text-stone-950 shadow-xs'
+                                : 'text-stone-600 hover:text-stone-900'
+                        }`}
                     >
                         Sign up
                     </Button>
@@ -183,7 +191,7 @@ export const AuthView: React.FC = () => {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full py-2 disabled:opacity-60"
+                        className="w-full py-2.5 disabled:opacity-60"
                     >
                         {isLoading
                             ? 'Please wait...'

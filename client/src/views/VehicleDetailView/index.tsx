@@ -187,8 +187,8 @@ export const VehicleDetailView: React.FC = () => {
                         </div>
                     )}
 
-                    <div className="mt-5 rounded-md border border-stone-200 bg-white p-5">
-                        <h2 className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">
+                    <div className="mt-5 rounded-2xl border border-black/6 bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <h2 className="mb-2 text-[11px] font-semibold tracking-[0.04em] text-stone-500 uppercase">
                             Overview
                         </h2>
                         <p className="text-base leading-relaxed text-stone-700">
@@ -211,7 +211,7 @@ export const VehicleDetailView: React.FC = () => {
                     />
                 </div>
 
-                <aside className="order-1 overflow-hidden rounded-md border border-stone-200 bg-white lg:sticky lg:top-16 lg:order-2">
+                <aside className="order-1 overflow-hidden rounded-2xl border border-black/6 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] lg:sticky lg:top-16 lg:order-2">
                     <div className="border-b border-stone-200 bg-stone-100/80 px-4 py-2.5 text-center">
                         <div className="text-sm font-bold text-stone-900">
                             {selectedVehicle.makeName}{' '}
