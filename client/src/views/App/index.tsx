@@ -6,6 +6,7 @@ import {
     Route,
     Routes,
 } from 'react-router-dom';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Toaster } from 'sonner';
 
 import { Button } from '@components/Button';
@@ -80,6 +81,7 @@ export const App: React.FC = () => {
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
                 <Toaster position="bottom-center" richColors />
+                <SpeedInsights />
             </div>
         </BrowserRouter>
     );
