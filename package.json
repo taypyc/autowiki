@@ -11,9 +11,12 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "dev:client": "turbo run dev --filter=autowiki-client",
-    "dev:server": "turbo run dev --filter=autowiki-api"
+    "dev:server": "turbo run dev --filter=autowiki-api",
+    "test:load": "tsx scripts/load-test.ts"
   },
   "devDependencies": {
+    "@types/autocannon": "^7.12.5",
+    "autocannon": "^8.0.0",
     "drizzle-orm": "^0.45.4",
     "turbo": "^2.5.0"
   },
