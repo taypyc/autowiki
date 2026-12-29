@@ -73,7 +73,7 @@ export const AuthView: React.FC = () => {
     };
 
     return (
-        <main className="mx-auto max-w-md px-4 py-14">
+        <main className="mx-auto max-w-md p-8">
             <title>{mode === 'signin' ? 'Sign In - AutoWiki' : 'Sign Up - AutoWiki'}</title>
             <div className="rounded-2xl border border-black/6 bg-white p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
                 <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-stone-200/70 p-1">

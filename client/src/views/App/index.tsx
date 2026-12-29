@@ -10,6 +10,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Toaster } from 'sonner';
 
 import { Button } from '@components/Button';
+import { Footer } from '@components/Footer';
 import { ScrollToTop } from '@components/ScrollToTop';
 import { useAuthStore } from '@stores/useAuthStore';
 
@@ -31,17 +32,17 @@ export const App: React.FC = () => {
     return (
         <BrowserRouter>
             <ScrollToTop />
-            <div className="min-h-screen bg-[#f5f5f7] text-stone-900 antialiased">
+            <div className="flex min-h-screen flex-col bg-[#f5f5f7] text-stone-900 antialiased">
                 <header className="apple-glass-bar sticky top-0 z-10 border-b border-white/10 text-white">
                     <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5">
                         <Link
                             to="/"
-                            className="flex items-baseline gap-2 text-left transition-opacity active:opacity-75"
+                            className="flex items-baseline gap-2 text-left transition-opacity active:opacity-75 hover:opacity-85"
                         >
                             <span className="text-xl font-semibold tracking-tight text-white">
                                 AutoWiki
                             </span>
-                            <span className="hidden text-xs tracking-[0.01em] text-neutral-400 sm:inline">
+                            <span className="hidden text-xs text-neutral-400 sm:inline">
                                 Car catalog
                             </span>
                         </Link>
@@ -72,17 +73,23 @@ export const App: React.FC = () => {
                     </div>
                 </header>
 
-                <Routes>
-                    <Route path="/" element={<WikiCatalog />} />
-                    <Route
-                        path="/auth"
-                        element={
-                            user ? <Navigate to="/" replace /> : <AuthView />
-                        }
-                    />
-                    <Route path="/vehicles/:slug" element={<VehicleDetailView />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <div className="flex-1">
+                    <Routes>
+                        <Route path="/" element={<WikiCatalog />} />
+                        <Route
+                            path="/auth"
+                            element={
+                                user ? <Navigate to="/" replace /> : <AuthView />
+                            }
+                        />
+                        <Route
+                            path="/vehicles/:slug"
+                            element={<VehicleDetailView />}
+                        />
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                </div>
+                <Footer />
                 <Toaster position="bottom-center" richColors />
                 <SpeedInsights />
             </div>
