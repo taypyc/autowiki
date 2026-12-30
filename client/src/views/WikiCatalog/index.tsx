@@ -123,7 +123,7 @@ export const WikiCatalog: React.FC = () => {
                                 </Button>
                             )}
                         </div>
-                        <ul className="max-h-72 space-y-0.5 overflow-y-auto pr-1 text-sm">
+                        <ul className="max-h-72 space-y-0.5 overflow-y-auto text-sm">
                             <li>
                                 <Button
                                     variant="unstyled"
@@ -250,7 +250,7 @@ export const WikiCatalog: React.FC = () => {
                         <Button
                             type="submit"
                             variant="unstyled"
-                            className="cursor-pointer rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-xs transition duration-100 ease-out hover:bg-stone-800 active:scale-[0.97] motion-reduce:active:scale-100"
+                            className="cursor-pointer rounded-xl bg-stone-900 px-3 py-2 text-sm font-medium text-white shadow-xs transition duration-100 ease-out hover:bg-stone-800 active:scale-[0.97] motion-reduce:active:scale-100"
                         >
                             Search
                         </Button>

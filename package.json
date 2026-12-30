@@ -12,6 +12,7 @@
     "build": "turbo run build",
     "dev:client": "turbo run dev --filter=autowiki-client",
     "dev:server": "turbo run dev --filter=autowiki-api",
+    "cache:studio": "npm --workspace=server run cache:studio",
     "test:load": "tsx scripts/load-test.ts"
   },
   "devDependencies": {

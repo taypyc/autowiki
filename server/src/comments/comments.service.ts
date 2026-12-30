@@ -1,10 +1,13 @@
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
     BadRequestException,
     ForbiddenException,
+    Inject,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import type { Cache } from 'cache-manager';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import type { JwtPayload } from '../auth/auth.types';
 import { DatabaseService } from '../database/database.service';
@@ -23,6 +26,7 @@ import {
     CommentAttachment,
     CommentNode,
     CreateCommentDto,
+    PaginatedCommentsResponse,
     UpdateCommentDto,
     VoteCommentDto,
 } from './comments.types';
@@ -127,16 +131,27 @@ const toNode = (row: CommentRow): CommentNode => ({
 export class CommentsService {
     constructor(
         private readonly database: DatabaseService,
-        private readonly commentsGateway: CommentsGateway
+        private readonly commentsGateway: CommentsGateway,
+        @Inject(CACHE_MANAGER) private readonly cacheManager: Cache
     ) {}
+
+    private async invalidateStatsCache(): Promise<void> {
+        try {
+            await this.cacheManager.del('vehicles:stats');
+        } catch {
+            // Non-fatal: cache entry expires on TTL
+        }
+    }
 
     async findAll(
         filter?: {
             entityType?: CommentEntityType;
             entityId?: string;
+            limit?: number;
+            offset?: number;
         },
         userId?: string
-    ): Promise<CommentNode[]> {
+    ): Promise<PaginatedCommentsResponse> {
         const entityType: CommentEntityType = filter?.entityType ?? 'global';
         if (!VALID_ENTITY_TYPES.includes(entityType)) {
             throw new BadRequestException('Invalid entityType.');
@@ -146,6 +161,15 @@ export class CommentsService {
         if (entityId && !UUID_REGEX.test(entityId)) {
             throw new BadRequestException('Invalid entityId format.');
         }
+
+        const limit =
+            Number.isFinite(filter?.limit) && (filter?.limit ?? 0) > 0
+                ? Math.min(Math.floor(filter!.limit!), 100)
+                : 20;
+        const offset =
+            Number.isFinite(filter?.offset) && (filter?.offset ?? 0) >= 0
+                ? Math.floor(filter!.offset!)
+                : 0;
 
         const condition = entityId
             ? and(
@@ -157,14 +181,46 @@ export class CommentsService {
                   isNull(comments.entityId)
               );
 
-        const rows = await this.database.db
+        const rootCondition = and(condition, isNull(comments.parentId));
+
+        const [{ count }] = await this.database.db
+            .select({ count: sql<number>`count(*)::int` })
+            .from(comments)
+            .where(rootCondition);
+
+        const total = count ?? 0;
+        if (total === 0) {
+            return { items: [], total: 0, hasMore: false };
+        }
+
+        const rootRows = await this.database.db
             .select()
             .from(comments)
-            .where(condition)
-            .orderBy(asc(comments.createdAt));
+            .where(rootCondition)
+            .orderBy(desc(comments.createdAt))
+            .limit(limit)
+            .offset(offset);
+
+        if (rootRows.length === 0) {
+            return { items: [], total, hasMore: false };
+        }
+
+        const allRows: CommentRow[] = [...rootRows];
+        let frontierIds = rootRows.map((row) => row.id);
+
+        while (frontierIds.length > 0) {
+            const childRows = await this.database.db
+                .select()
+                .from(comments)
+                .where(inArray(comments.parentId, frontierIds))
+                .orderBy(asc(comments.createdAt));
+            if (childRows.length === 0) break;
+            allRows.push(...childRows);
+            frontierIds = childRows.map((row) => row.id);
+        }
 
         const userVoteByComment = new Map<string, 1 | -1>();
-        if (userId && rows.length > 0) {
+        if (userId && allRows.length > 0) {
             const voteRows = await this.database.db
                 .select({
                     commentId: commentVotes.commentId,
@@ -176,7 +232,7 @@ export class CommentsService {
                         eq(commentVotes.userId, userId),
                         inArray(
                             commentVotes.commentId,
-                            rows.map((r) => r.id)
+                            allRows.map((r) => r.id)
                         )
                     )
                 );
@@ -188,9 +244,7 @@ export class CommentsService {
         }
 
         const nodeMap = new Map<string, CommentNode>();
-        const roots: CommentNode[] = [];
-
-        for (const row of rows) {
+        for (const row of allRows) {
             const node = toNode(row);
             const userVote = userVoteByComment.get(row.id);
             if (userVote) {
@@ -199,16 +253,21 @@ export class CommentsService {
             nodeMap.set(row.id, node);
         }
 
-        for (const row of rows) {
+        const roots: CommentNode[] = [];
+        for (const row of allRows) {
             const node = nodeMap.get(row.id)!;
             if (row.parentId && nodeMap.has(row.parentId)) {
                 nodeMap.get(row.parentId)!.replies.push(node);
-            } else {
+            } else if (!row.parentId) {
                 roots.push(node);
             }
         }
 
-        return roots.reverse();
+        return {
+            items: roots,
+            total,
+            hasMore: offset + rootRows.length < total,
+        };
     }
 
     async create(
@@ -295,6 +354,7 @@ export class CommentsService {
             .returning();
 
         const node = toNode(created);
+        await this.invalidateStatsCache();
         this.commentsGateway.emitCommentCreated(
             node,
             parentId,
@@ -372,6 +432,7 @@ export class CommentsService {
                 entityId: comments.entityId,
             });
 
+        await this.invalidateStatsCache();
         this.commentsGateway.emitCommentDeleted(
             deleted.entityType,
             deleted.entityId,

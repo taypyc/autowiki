@@ -18,9 +18,13 @@ export const CommentsList: React.FC<CommentsListProps> = ({
     const user = useAuthStore((state) => state.user);
     const [
         comments,
+        total,
+        hasMore,
         isLoading,
+        isLoadingMore,
         error,
         fetchComments,
+        loadMoreComments,
         subscribeToRoom,
         createComment,
         updateComment,
@@ -28,9 +32,13 @@ export const CommentsList: React.FC<CommentsListProps> = ({
         voteComment,
     ] = useCommentsStore((state) => [
         state.comments,
+        state.total,
+        state.hasMore,
         state.isLoading,
+        state.isLoadingMore,
         state.error,
         state.fetchComments,
+        state.loadMoreComments,
         state.subscribeToRoom,
         state.createComment,
         state.updateComment,
@@ -101,7 +109,7 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                     {heading}
                 </h2>
                 <span className="rounded bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-600">
-                    {comments.length}
+                    {total}
                 </span>
             </div>
 
@@ -208,6 +216,21 @@ export const CommentsList: React.FC<CommentsListProps> = ({
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                )}
+
+                {hasMore && (
+                    <div className="mt-4 flex justify-center">
+                        <Button
+                            variant="secondary"
+                            onClick={loadMoreComments}
+                            disabled={isLoadingMore}
+                            className="border border-stone-200 bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isLoadingMore
+                                ? 'Loading...'
+                                : `Load more (${Math.max(0, total - comments.length)} remaining)`}
+                        </Button>
                     </div>
                 )}
             </div>

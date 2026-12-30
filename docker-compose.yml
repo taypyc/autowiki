@@ -19,6 +19,17 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     build:
       context: ./server
@@ -27,9 +38,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-autowiki_user}:${POSTGRES_PASSWORD:-autowiki_pass}@postgres:5432/${POSTGRES_DB:-autowiki_db}
+      REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "${API_PORT:-4000}:4000"

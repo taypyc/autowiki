@@ -64,7 +64,7 @@ export const App: React.FC = () => {
                             ) : (
                                 <Link
                                     to="/auth"
-                                    className="rounded-full bg-white px-3.5 py-1 text-xs font-medium text-black transition duration-100 ease-out hover:bg-neutral-200 active:scale-[0.97] motion-reduce:active:scale-100"
+                                    className="rounded-xl bg-white px-3 py-2 text-xs font-medium text-black transition duration-100 ease-out hover:bg-neutral-200 active:scale-[0.97] motion-reduce:active:scale-100"
                                 >
                                     Account
                                 </Link>

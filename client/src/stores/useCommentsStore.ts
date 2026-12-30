@@ -6,9 +6,30 @@ import { getCommentsSocket } from '@utils/socket';
 import type { CommentAttachment } from '@utils/types';
 
 import { useAuthStore } from './useAuthStore';
-import type { Comment, CommentsStore } from './types';
+import type {
+    Comment,
+    CommentsStore,
+    PaginatedCommentsResponse,
+} from './types';
 
 const API_BASE = '/api/comments';
+const COMMENTS_PAGE_SIZE = 5;
+
+const buildCommentsQuery = (
+    entityType: string,
+    entityId: string | null,
+    offset: number
+): string => {
+    const params = new URLSearchParams({
+        entityType,
+        limit: String(COMMENTS_PAGE_SIZE),
+        offset: String(offset),
+    });
+    if (entityId) {
+        params.set('entityId', entityId);
+    }
+    return params.toString();
+};
 
 const getAuthHeaders = (): Record<string, string> => {
     const token = useAuthStore.getState().token;
@@ -93,35 +114,87 @@ const voteInTree = (
 
 export const useCommentsStore = create<CommentsStore>((set, get) => ({
     comments: [],
+    total: 0,
+    hasMore: false,
     activeEntityType: 'global',
     activeEntityId: null,
     isLoading: false,
+    isLoadingMore: false,
     error: null,
 
     fetchComments: async (entityType = 'global', entityId = null) => {
         set({
             isLoading: true,
+            isLoadingMore: false,
             error: null,
             activeEntityType: entityType,
             activeEntityId: entityId,
             comments: [],
+            total: 0,
+            hasMore: false,
         });
 
         try {
-            const params = new URLSearchParams({ entityType });
-            if (entityId) {
-                params.set('entityId', entityId);
-            }
-            const res = await fetch(`${API_BASE}?${params.toString()}`, {
+            const query = buildCommentsQuery(entityType, entityId, 0);
+            const res = await fetch(`${API_BASE}?${query}`, {
                 headers: getAuthHeaders(),
             });
             if (!res.ok) throw new Error(await parseApiError(res));
-            const data: Comment[] = await res.json();
-            set({ comments: data, isLoading: false });
+            const data: PaginatedCommentsResponse = await res.json();
+            set({
+                comments: data.items,
+                total: data.total,
+                hasMore: data.hasMore,
+                isLoading: false,
+            });
         } catch (err) {
             const message =
                 err instanceof Error ? err.message : 'Failed to load comments';
             set({ error: message, isLoading: false });
+        }
+    },
+
+    loadMoreComments: async () => {
+        const {
+            isLoading,
+            isLoadingMore,
+            hasMore,
+            activeEntityType,
+            activeEntityId,
+            comments,
+        } = get();
+        if (isLoading || isLoadingMore || !hasMore) return;
+
+        set({ isLoadingMore: true, error: null });
+
+        try {
+            const query = buildCommentsQuery(
+                activeEntityType,
+                activeEntityId,
+                comments.length
+            );
+            const res = await fetch(`${API_BASE}?${query}`, {
+                headers: getAuthHeaders(),
+            });
+            if (!res.ok) throw new Error(await parseApiError(res));
+            const data: PaginatedCommentsResponse = await res.json();
+
+            const current = get().comments;
+            const existingIds = new Set(current.map((c) => c.id));
+            const nextItems = data.items.filter((c) => !existingIds.has(c.id));
+
+            set({
+                comments: [...current, ...nextItems],
+                total: data.total,
+                hasMore: data.hasMore,
+                isLoadingMore: false,
+            });
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : 'Failed to load more comments';
+            set({ error: message, isLoadingMore: false });
         }
     },
 
@@ -140,13 +213,14 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
             comment: Comment;
             parentId: string | null;
         }) => {
-            const { comments } = get();
+            const { comments, total } = get();
             if (hasCommentInTree(comments, comment.id)) return;
 
             set({
                 comments: parentId
                     ? addReplyToTree(comments, parentId, comment)
                     : [comment, ...comments],
+                total: parentId ? total : total + 1,
             });
 
             toast.info(
@@ -163,8 +237,11 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
         };
 
         const handleDeleted = ({ id }: { id: string }) => {
+            const { comments, total } = get();
+            const isRoot = comments.some((c) => c.id === id);
             set({
-                comments: removeFromTree(get().comments, id),
+                comments: removeFromTree(comments, id),
+                total: isRoot ? Math.max(0, total - 1) : total,
             });
         };
 
@@ -228,12 +305,13 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
             });
             if (!res.ok) throw new Error(await parseApiError(res));
             const created: Comment = await res.json();
-            const { comments } = get();
+            const { comments, total } = get();
             if (!hasCommentInTree(comments, created.id)) {
                 set({
                     comments: payload.parentId
                         ? addReplyToTree(comments, payload.parentId, created)
                         : [created, ...comments],
+                    total: payload.parentId ? total : total + 1,
                 });
             }
         } catch (err) {
@@ -283,8 +361,11 @@ export const useCommentsStore = create<CommentsStore>((set, get) => ({
                 headers: getAuthHeaders(),
             });
             if (!res.ok) throw new Error(await parseApiError(res));
+            const { comments, total } = get();
+            const isRoot = comments.some((c) => c.id === id);
             set({
-                comments: removeFromTree(get().comments, id),
+                comments: removeFromTree(comments, id),
+                total: isRoot ? Math.max(0, total - 1) : total,
             });
         } catch (err) {
             toast.error(

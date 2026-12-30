@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { CacheInterceptor, CacheKey, CacheTTL } from '@nestjs/cache-manager';
+import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 
 import { VehiclesService } from './vehicles.service';
 import {
@@ -9,20 +10,26 @@ import {
 } from './vehicles.types';
 
 @Controller('vehicles')
+@UseInterceptors(CacheInterceptor)
 export class VehiclesController {
     constructor(private readonly vehiclesService: VehiclesService) {}
 
     @Get('stats')
+    @CacheKey('vehicles:stats')
+    @CacheTTL(60_000)
     getStats(): Promise<WikiStats> {
         return this.vehiclesService.getStats();
     }
 
     @Get('makes')
+    @CacheKey('vehicles:makes')
+    @CacheTTL(300_000)
     listMakes(): Promise<MakeSummary[]> {
         return this.vehiclesService.listMakes();
     }
 
     @Get()
+    @CacheTTL(30_000)
     listVehicles(
         @Query('q') q?: string,
         @Query('make') make?: string,
@@ -42,6 +49,7 @@ export class VehiclesController {
     }
 
     @Get(':slug')
+    @CacheTTL(30_000)
     getVehicle(@Param('slug') slug: string): Promise<VehicleDetail> {
         return this.vehiclesService.getVehicleBySlug(slug);
     }

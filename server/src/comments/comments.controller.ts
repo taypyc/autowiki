@@ -20,6 +20,7 @@ import { CommentsService } from './comments.service';
 import {
     CommentNode,
     CreateCommentDto,
+    PaginatedCommentsResponse,
     UpdateCommentDto,
     VoteCommentDto,
 } from './comments.types';
@@ -32,14 +33,21 @@ export class CommentsController {
     findAll(
         @Query('entityType') entityType?: CommentEntityType,
         @Query('entityId') entityId?: string,
+        @Query('limit') limit?: string,
+        @Query('offset') offset?: string,
         @Headers('authorization') authorization?: string
-    ): Promise<CommentNode[]> {
+    ): Promise<PaginatedCommentsResponse> {
         const token = authorization?.startsWith('Bearer ')
             ? authorization.slice('Bearer '.length).trim()
             : '';
         const payload = token ? verifyJwt(token) : null;
         return this.commentsService.findAll(
-            { entityType, entityId },
+            {
+                entityType,
+                entityId,
+                limit: limit ? Number(limit) : undefined,
+                offset: offset ? Number(offset) : undefined,
+            },
             payload?.sub
         );
     }

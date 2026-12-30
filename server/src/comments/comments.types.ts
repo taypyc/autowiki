@@ -50,3 +50,9 @@ export interface CommentNode {
     attachment?: CommentAttachment;
     replies: CommentNode[];
 }
+
+export interface PaginatedCommentsResponse {
+    items: CommentNode[];
+    total: number;
+    hasMore: boolean;
+}

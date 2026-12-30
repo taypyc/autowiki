@@ -31,16 +31,26 @@ export interface CreateCommentPayload {
     captchaToken?: string;
 }
 
+export interface PaginatedCommentsResponse {
+    items: Comment[];
+    total: number;
+    hasMore: boolean;
+}
+
 export interface CommentsStore {
     comments: Comment[];
+    total: number;
+    hasMore: boolean;
     activeEntityType: CommentEntityType;
     activeEntityId: string | null;
     isLoading: boolean;
+    isLoadingMore: boolean;
     error: string | null;
     fetchComments: (
         entityType?: CommentEntityType,
         entityId?: string | null
     ) => Promise<void>;
+    loadMoreComments: () => Promise<void>;
     subscribeToRoom: (
         entityType: CommentEntityType,
         entityId?: string | null
