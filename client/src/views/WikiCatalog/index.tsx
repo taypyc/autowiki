@@ -240,7 +240,10 @@ export const WikiCatalog: React.FC = () => {
                         <div className="relative flex-1 min-w-55">
                             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
                             <input
+                                id="catalog-search"
+                                name="q"
                                 type="text"
+                                aria-label="Search vehicles"
                                 value={filters.q}
                                 onChange={(e) => setFilter('q', e.target.value)}
                                 placeholder="Search by make, model, or QID..."

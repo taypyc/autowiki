@@ -593,7 +593,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             {isLinkOpen && (
                 <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-sky-50/60 px-2.5 py-2 text-xs">
                     <input
+                        id={id ? `${id}-link-url` : undefined}
+                        name="linkUrl"
                         type="url"
+                        aria-label="Link URL"
                         value={linkHref}
                         onChange={(evt) => {
                             setLinkHref(evt.target.value);
@@ -603,7 +606,10 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
                         className="min-w-44 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
                     />
                     <input
+                        id={id ? `${id}-link-title` : undefined}
+                        name="linkTitle"
                         type="text"
+                        aria-label="Link title"
                         value={linkTitle}
                         onChange={(evt) => setLinkTitle(evt.target.value)}
                         placeholder="Title (optional)"

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { FileText, Upload, X } from 'lucide-react';
 
 import {
@@ -19,6 +19,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
     onError,
     compact = false,
 }) => {
+    const inputId = useId();
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -82,8 +83,11 @@ export const DropZone: React.FC<DropZoneProps> = ({
                 }`}
             >
                 <input
+                    id={inputId}
+                    name="attachment"
                     ref={inputRef}
                     type="file"
+                    aria-label="Upload attachment"
                     accept={ATTACHMENT_ACCEPT}
                     onChange={handleInputChange}
                     className="hidden"

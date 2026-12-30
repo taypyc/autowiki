@@ -8,6 +8,7 @@ import { CaptchaModule } from './captcha/captcha.module';
 import { CommentsModule } from './comments/comments.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { SyncModule } from './sync/sync.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 
 const CACHE_TTL_MS = 60_000;
@@ -33,6 +34,7 @@ const CACHE_TTL_MS = 60_000;
         AuthModule,
         CaptchaModule,
         CommentsModule,
+        SyncModule,
         VehiclesModule,
     ],
 })
