@@ -11,6 +11,7 @@ import type { Cache } from 'cache-manager';
 
 import { DatabaseService } from '../database/database.service';
 import { parseRedisUrl } from '../utils/redis';
+import { VehiclesSearchService } from '../vehicles/vehicles-search.service';
 import {
     syncWikidataVehicles,
     type WikidataSyncResult,
@@ -36,6 +37,7 @@ export class SyncService implements OnModuleInit, OnModuleDestroy {
 
     constructor(
         private readonly database: DatabaseService,
+        private readonly vehiclesSearch: VehiclesSearchService,
         @Inject(CACHE_MANAGER) private readonly cacheManager: Cache
     ) {}
 
@@ -116,6 +118,18 @@ export class SyncService implements OnModuleInit, OnModuleDestroy {
         ]);
     }
 
+    private async reindexSearch(): Promise<void> {
+        try {
+            await this.vehiclesSearch.reindexAll();
+        } catch (err) {
+            this.logger.warn(
+                `Elasticsearch reindex failed: ${
+                    err instanceof Error ? err.message : String(err)
+                }`
+            );
+        }
+    }
+
     private async processJob(
         job: Job<WikidataSyncJobData, WikidataSyncResult>
     ): Promise<WikidataSyncResult> {
@@ -136,6 +150,7 @@ export class SyncService implements OnModuleInit, OnModuleDestroy {
         );
 
         await this.invalidateVehicleCache();
+        await this.reindexSearch();
         this.logger.log(
             `Completed Wikidata sync job ${job.id}: fetched=${result.fetched}, processed=${result.processed}`
         );
@@ -166,6 +181,7 @@ export class SyncService implements OnModuleInit, OnModuleDestroy {
 
         const result = await syncWikidataVehicles(this.database.db, limit);
         await this.invalidateVehicleCache();
+        await this.reindexSearch();
         return {
             queued: false,
             limit,

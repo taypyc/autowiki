@@ -10,6 +10,8 @@ import {
     vehicleMedia,
 } from '../database/schema';
 import { CURATED_OPEN_VEHICLES } from './curated-seed.data';
+import { VEHICLE_CARD_SELECT } from './vehicles.queries';
+import { VehiclesSearchService } from './vehicles-search.service';
 import {
     ListVehiclesQuery,
     MakeSummary,
@@ -20,13 +22,17 @@ import {
 
 @Injectable()
 export class VehiclesService implements OnModuleInit {
-    constructor(private readonly database: DatabaseService) {}
+    constructor(
+        private readonly database: DatabaseService,
+        private readonly vehiclesSearch: VehiclesSearchService
+    ) {}
 
     async onModuleInit(): Promise<void> {
         if (process.env.VERCEL) {
             return;
         }
         await this.seedCuratedIfEmpty();
+        await this.vehiclesSearch.initializeAndIndex();
     }
 
     async seedCuratedIfEmpty(): Promise<number> {
@@ -174,6 +180,11 @@ export class VehiclesService implements OnModuleInit {
     async listVehicles(
         query: ListVehiclesQuery
     ): Promise<VehiclesListResponse> {
+        const esResult = await this.vehiclesSearch.search(query);
+        if (esResult) {
+            return esResult;
+        }
+
         const limit = Math.min(Math.max(Number(query.limit) || 24, 1), 100);
         const offset = Math.max(Number(query.offset) || 0, 0);
 
@@ -206,42 +217,7 @@ export class VehiclesService implements OnModuleInit {
 
         const [rows, [countRow], fuelRows, bodyRows] = await Promise.all([
             this.database.db
-                .select({
-                    id: generations.id,
-                    slug: generations.slug,
-                    name: generations.name,
-                    makeId: makes.id,
-                    makeSlug: makes.slug,
-                    makeName: makes.name,
-                    makeCountry: makes.country,
-                    modelId: models.id,
-                    modelSlug: models.slug,
-                    modelName: models.name,
-                    yearStart: generations.yearStart,
-                    yearEnd: generations.yearEnd,
-                    bodyStyle: generations.bodyStyle,
-                    fuelType: generations.fuelType,
-                    powerKw: generations.powerKw,
-                    co2Gkm: generations.co2Gkm,
-                    summary: generations.summary,
-                    wikidataQid: generations.wikidataQid,
-                    wikipediaUrl: generations.wikipediaUrl,
-                    source: generations.source,
-                    sourceLicense: generations.sourceLicense,
-                    primaryImageUrl: sql<string | null>`(
-                        SELECT vm.image_url
-                        FROM vehicle_media vm
-                        WHERE vm.generation_id = ${generations.id}
-                        ORDER BY vm.is_primary DESC, vm.created_at ASC
-                        LIMIT 1
-                    )`,
-                    commentCount: sql<number>`(
-                        SELECT count(*)::int
-                        FROM comments c
-                        WHERE c.entity_type = 'generation'
-                          AND c.entity_id = ${generations.id}
-                    )`,
-                })
+                .select(VEHICLE_CARD_SELECT)
                 .from(generations)
                 .innerJoin(models, eq(generations.modelId, models.id))
                 .innerJoin(makes, eq(models.makeId, makes.id))

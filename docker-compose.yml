@@ -30,6 +30,23 @@ services:
       timeout: 5s
       retries: 10
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "${ELASTICSEARCH_PORT:-9200}:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   api:
     build:
       context: ./server
@@ -40,10 +57,13 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     environment:
       PORT: 4000
       DATABASE_URL: postgresql://${POSTGRES_USER:-autowiki_user}:${POSTGRES_PASSWORD:-autowiki_pass}@postgres:5432/${POSTGRES_DB:-autowiki_db}
       REDIS_URL: redis://redis:6379
+      ELASTICSEARCH_URL: http://elasticsearch:9200
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "${API_PORT:-4000}:4000"
@@ -60,3 +80,4 @@ services:
 
 volumes:
   pgdata:
+  esdata:
