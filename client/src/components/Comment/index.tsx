@@ -21,6 +21,7 @@ import { useAuthStore } from '@stores/useAuthStore';
 import { Button } from '@components/Button';
 import { CaptchaField } from '@components/CaptchaField';
 import { DropZone } from '@components/DropZone';
+import { Input } from '@components/Input';
 import { Lightbox } from '@components/Lightbox';
 import { RichTextEditor } from '@components/RichTextEditor';
 import { validateCommentForm } from '@utils/validation';
@@ -40,7 +41,7 @@ const formatTimestamp = (timestamp: number): string => {
 const AVATAR_BG = [
     'bg-slate-200 text-slate-700',
     'bg-indigo-100 text-indigo-700',
-    'bg-sky-100 text-sky-700',
+    'bg-sky-100 text-sky-800',
     'bg-emerald-100 text-emerald-700',
     'bg-amber-100 text-amber-700',
     'bg-rose-100 text-rose-700',
@@ -429,85 +430,46 @@ export const Comment: React.FC<CommentProps> = ({
                         </div>
 
                         <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-3">
-                            <div>
-                                <label
-                                    htmlFor={`reply-author-${comment.id}`}
-                                    className="mb-0.5 block text-xs font-medium text-slate-600"
-                                >
-                                    User Name <span className="text-rose-500">*</span>
-                                </label>
-                                <input
-                                    id={`reply-author-${comment.id}`}
-                                    name="author"
-                                    type="text"
-                                    autoComplete="username"
-                                    required
-                                    disabled
-                                    value={replyAuthor}
-                                    placeholder="User name"
-                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                                />
-                                {replyErrors.author && (
-                                    <p className="text-xs text-rose-600">
-                                        {replyErrors.author}
-                                    </p>
-                                )}
-                            </div>
+                            <Input
+                                id={`reply-author-${comment.id}`}
+                                name="author"
+                                type="text"
+                                label={replyAuthor}
+                                autoComplete="username"
+                                required
+                                disabled
+                                value={replyAuthor}
+                                error={replyErrors.author}
+                            />
 
-                            <div>
-                                <label
-                                    htmlFor={`reply-email-${comment.id}`}
-                                    className="mb-0.5 block text-xs font-medium text-slate-600"
-                                >
-                                    E-mail <span className="text-rose-500">*</span>
-                                </label>
-                                <input
-                                    id={`reply-email-${comment.id}`}
-                                    name="email"
-                                    type="email"
-                                    autoComplete="email"
-                                    required
-                                    disabled
-                                    value={replyEmail}
-                                    placeholder="name@example.com"
-                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                                />
-                                {replyErrors.email && (
-                                    <p className="text-xs text-rose-600">
-                                        {replyErrors.email}
-                                    </p>
-                                )}
-                            </div>
+                            <Input
+                                id={`reply-email-${comment.id}`}
+                                name="email"
+                                type="email"
+                                label={replyEmail}
+                                autoComplete="email"
+                                required
+                                disabled
+                                value={replyEmail}
+                                error={replyErrors.email}
+                            />
 
-                            <div>
-                                <label
-                                    htmlFor={`reply-homepage-${comment.id}`}
-                                    className="mb-0.5 block text-xs font-medium text-slate-600"
-                                >
-                                    Home page
-                                </label>
-                                <input
-                                    id={`reply-homepage-${comment.id}`}
-                                    name="homePage"
-                                    type="url"
-                                    autoComplete="url"
-                                    value={replyHomePage}
-                                    onChange={(evt) => {
-                                        setReplyHomePage(evt.target.value);
-                                        setReplyErrors((prev) => ({
-                                            ...prev,
-                                            homePage: undefined,
-                                        }));
-                                    }}
-                                    placeholder="https://example.com"
-                                    className="w-full rounded border border-slate-200 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
-                                />
-                                {replyErrors.homePage && (
-                                    <p className="text-xs text-rose-600">
-                                        {replyErrors.homePage}
-                                    </p>
-                                )}
-                            </div>
+                            <Input
+                                id={`reply-homepage-${comment.id}`}
+                                name="homePage"
+                                type="url"
+                                label="Home page"
+                                autoComplete="url"
+                                value={replyHomePage}
+                                onChange={(evt) => {
+                                    setReplyHomePage(evt.target.value);
+                                    setReplyErrors((prev) => ({
+                                        ...prev,
+                                        homePage: undefined,
+                                    }));
+                                }}
+                                error={replyErrors.homePage}
+                            />
                         </div>
                     </div>
 

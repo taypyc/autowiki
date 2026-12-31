@@ -3,6 +3,7 @@ import { MessageSquare, Search, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@components/Button';
+import { Input } from '@components/Input';
 import { formatYears } from '@utils/helpers';
 import { useVehiclesStore } from '@stores/useVehiclesStore';
 
@@ -117,7 +118,7 @@ export const WikiCatalog: React.FC = () => {
                                 <Button
                                     variant="unstyled"
                                     onClick={() => fetchVehicles({ make: '' })}
-                                    className="cursor-pointer text-xs text-sky-700 hover:underline"
+                                    className="cursor-pointer text-xs text-sky-800 hover:underline"
                                 >
                                     Clear
                                 </Button>
@@ -238,30 +239,26 @@ export const WikiCatalog: React.FC = () => {
                         className="mb-4 flex flex-wrap items-center gap-2"
                     >
                         <div className="relative flex-1 min-w-55">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                            <input
+                            <Input
                                 id="catalog-search"
                                 name="q"
                                 type="text"
+                                label="Search by make, model, or QID..."
                                 aria-label="Search vehicles"
                                 value={filters.q}
                                 onChange={(e) => setFilter('q', e.target.value)}
-                                placeholder="Search by make, model, or QID..."
-                                className="w-full rounded-xl border border-black/8 bg-white py-2 pr-3 pl-9 text-sm text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-stone-400 focus:border-sky-500 focus:outline-none"
                             />
                         </div>
                         <Button
                             type="submit"
-                            variant="unstyled"
-                            className="cursor-pointer rounded-xl bg-stone-900 px-3 py-2 text-sm font-medium text-white shadow-xs transition duration-100 ease-out hover:bg-stone-800 active:scale-[0.97] motion-reduce:active:scale-100"
                         >
                             Search
                         </Button>
                         {hasActiveFilters && (
                             <Button
-                                variant="unstyled"
+                                variant="secondary"
                                 onClick={handleReset}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-black/8 bg-white px-3 py-2 text-sm text-stone-600 transition duration-100 ease-out hover:bg-stone-100 active:scale-[0.97] motion-reduce:active:scale-100"
+                                className="inline-flex items-center gap-1 rounded-xl border border-black/8 bg-white px-3 py-2.25 text-sm text-stone-600 transition duration-100 ease-out hover:bg-stone-100 active:scale-[0.97] motion-reduce:active:scale-100"
                             >
                                 <X className="h-3.5 w-3.5" />
                                 Reset
@@ -298,11 +295,14 @@ export const WikiCatalog: React.FC = () => {
                                     className="group flex w-full items-start gap-4 px-5 py-4 text-left transition duration-100 ease-out hover:bg-stone-50/90 active:bg-stone-100/80"
                                 >
                                     {vehicle.primaryImageUrl ? (
-                                        <img
-                                            src={vehicle.primaryImageUrl}
-                                            alt={`${vehicle.makeName} ${vehicle.modelName}`}
-                                            className="hidden h-16 w-24 shrink-0 rounded border border-stone-200 object-cover sm:block"
-                                        />
+                                        <div className="hidden h-24 w-32 shrink-0 overflow-hidden rounded border border-stone-200 sm:block">
+                                            <img
+                                                src={vehicle.primaryImageUrl}
+                                                loading="lazy"
+                                                alt={`${vehicle.makeName} ${vehicle.modelName}`}
+                                                className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-104 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                            />
+                                        </div>
                                     ) : (
                                         <div className="hidden h-16 w-24 shrink-0 flex-col items-center justify-center rounded border border-stone-200 bg-stone-50 text-center sm:flex">
                                             <span className="text-xs font-semibold text-stone-600">
@@ -316,7 +316,7 @@ export const WikiCatalog: React.FC = () => {
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                            <h3 className="text-base font-semibold text-stone-900 group-hover:text-sky-700">
+                                            <h3 className="text-base font-semibold text-stone-900 group-hover:text-sky-800">
                                                 {vehicle.makeName}{' '}
                                                 {vehicle.modelName}{' '}
                                                 <span className="text-sm font-normal text-stone-500">

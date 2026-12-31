@@ -8,6 +8,7 @@ import {
     processAttachmentFile,
 } from '@utils/attachments';
 import { Button } from '@components/Button';
+import { Input } from '@components/Input';
 import { Lightbox } from '@components/Lightbox';
 
 import type { DropZoneProps } from './types';
@@ -82,7 +83,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
                         : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/70'
                 }`}
             >
-                <input
+                <Input
+                    variant="unstyled"
                     id={inputId}
                     name="attachment"
                     ref={inputRef}
@@ -102,7 +104,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
                                 setIsLightboxOpen(true);
                             }}
                             title="Preview attachment"
-                            className="flex w-full cursor-pointer flex-wrap items-center gap-4 text-left text-xs text-slate-700 hover:text-sky-700 outline-0"
+                            className="flex w-full cursor-pointer flex-wrap items-center gap-4 text-left text-xs text-slate-700 hover:text-sky-800 outline-0"
                         >
                             {isImageAttachment(attachment) ? (
                                 <img

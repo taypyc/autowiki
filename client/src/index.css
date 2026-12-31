@@ -68,7 +68,7 @@
 }
 
 .rich-comment-content a {
-  @apply text-sky-700 underline underline-offset-2 hover:text-sky-900;
+  @apply text-sky-800 underline underline-offset-2 hover:text-sky-900;
 }
 
 .rich-comment-content code {

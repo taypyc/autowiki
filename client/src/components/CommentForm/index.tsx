@@ -5,6 +5,7 @@ import { useAuthStore } from '@stores/useAuthStore';
 import { Button } from '@components/Button';
 import { CaptchaField } from '@components/CaptchaField';
 import { DropZone } from '@components/DropZone';
+import { Input } from '@components/Input';
 import { RichTextEditor } from '@components/RichTextEditor';
 import { validateCommentForm } from '@utils/validation';
 
@@ -68,76 +69,43 @@ export const CommentForm: React.FC<CommentFormProps> = ({
             className="space-y-3 rounded-md border border-slate-200 bg-[#f4f6fa] p-4"
         >
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-author`}
-                        className="mb-1 block text-xs font-medium text-slate-600"
-                    >
-                        User Name <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                        id={`${idPrefix}-author`}
-                        name="author"
-                        type="text"
-                        autoComplete="username"
-                        required
-                        disabled
-                        value={author}
-                        placeholder="User name"
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                    />
-                    {errors.author && (
-                        <p className="text-xs text-rose-600">{errors.author}</p>
-                    )}
-                </div>
+                <Input
+                    id={`${idPrefix}-author`}
+                    name="author"
+                    type="text"
+                    label={author}
+                    autoComplete="username"
+                    required
+                    disabled
+                    value={author}
+                    error={errors.author}
+                />
 
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-email`}
-                        className="mb-1 block text-xs font-medium text-slate-600"
-                    >
-                        E-mail <span className="text-rose-500">*</span>
-                    </label>
-                    <input
-                        id={`${idPrefix}-email`}
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        disabled
-                        value={email}
-                        placeholder="name@example.com"
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                    />
-                    {errors.email && (
-                        <p className="text-xs text-rose-600">{errors.email}</p>
-                    )}
-                </div>
+                <Input
+                    id={`${idPrefix}-email`}
+                    name="email"
+                    type="email"
+                    label={email}
+                    autoComplete="email"
+                    required
+                    disabled
+                    value={email}
+                    error={errors.email}
+                />
 
-                <div>
-                    <label
-                        htmlFor={`${idPrefix}-homepage`}
-                        className="mb-1 block text-xs font-medium text-slate-600"
-                    >
-                        Home page
-                    </label>
-                    <input
-                        id={`${idPrefix}-homepage`}
-                        name="homePage"
-                        type="url"
-                        autoComplete="url"
-                        value={homePage}
-                        onChange={(evt) => {
-                            setHomePage(evt.target.value);
-                            setErrors((prev) => ({ ...prev, homePage: undefined }));
-                        }}
-                        placeholder="https://example.com"
-                        className="w-full rounded border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none"
-                    />
-                    {errors.homePage && (
-                        <p className="text-xs text-rose-600">{errors.homePage}</p>
-                    )}
-                </div>
+                <Input
+                    id={`${idPrefix}-homepage`}
+                    name="homePage"
+                    type="url"
+                    label="Home page"
+                    autoComplete="url"
+                    value={homePage}
+                    onChange={(evt) => {
+                        setHomePage(evt.target.value);
+                        setErrors((prev) => ({ ...prev, homePage: undefined }));
+                    }}
+                    error={errors.homePage}
+                />
             </div>
 
             <div>

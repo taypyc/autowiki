@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@components/Button';
 import { CaptchaField } from '@components/CaptchaField';
+import { Input } from '@components/Input';
 import { useAuthStore } from '@stores/useAuthStore';
 
 type AuthMode = 'signin' | 'signup';
@@ -103,71 +104,44 @@ export const AuthView: React.FC = () => {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {mode === 'signup' && (
-                        <div>
-                            <label
-                                htmlFor="auth-name"
-                                className="mb-1 block text-xs font-medium text-stone-600"
-                            >
-                                Name
-                            </label>
-                            <input
-                                id="auth-name"
-                                name="name"
-                                type="text"
-                                autoComplete="name"
-                                required
-                                value={name}
-                                onChange={(evt) => setName(evt.target.value)}
-                                placeholder="Your name"
-                                className="w-full rounded border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none"
-                            />
-                        </div>
+                        <Input
+                            id="auth-name"
+                            name="name"
+                            type="text"
+                            label="Name"
+                            autoComplete="name"
+                            required
+                            value={name}
+                            onChange={(evt) => setName(evt.target.value)}
+                        />
                     )}
 
-                    <div>
-                        <label
-                            htmlFor="auth-email"
-                            className="mb-1 block text-xs font-medium text-stone-600"
-                        >
-                            E-mail
-                        </label>
-                        <input
-                            id="auth-email"
-                            name="email"
-                            type="email"
-                            autoComplete="email"
-                            required
-                            value={email}
-                            onChange={(evt) => setEmail(evt.target.value)}
-                            placeholder="name@example.com"
-                            className="w-full rounded border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none"
-                        />
-                    </div>
+                    <Input
+                        id="auth-email"
+                        name="email"
+                        type="email"
+                        label="E-mail"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(evt) => setEmail(evt.target.value)}
+                    />
 
-                    <div>
-                        <label
-                            htmlFor="auth-password"
-                            className="mb-1 block text-xs font-medium text-stone-600"
-                        >
-                            Password
-                        </label>
-                        <input
-                            id="auth-password"
-                            name="password"
-                            type="password"
-                            autoComplete={
-                                mode === 'signin'
-                                    ? 'current-password'
-                                    : 'new-password'
-                            }
-                            required
-                            minLength={6}
-                            value={password}
-                            onChange={(evt) => setPassword(evt.target.value)}
-                            placeholder="Min 6 characters"
-                            className="w-full rounded border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none"
-                        />
-                    </div>
+                    <Input
+                        id="auth-password"
+                        name="password"
+                        type="password"
+                        label="Password"
+                        autoComplete={
+                            mode === 'signin'
+                                ? 'current-password'
+                                : 'new-password'
+                        }
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(evt) => setPassword(evt.target.value)}
+                    />
 
                     <CaptchaField
                         id="auth-captcha"
@@ -179,7 +153,6 @@ export const AuthView: React.FC = () => {
                             setCaptchaError(null);
                         }}
                         onTokenChange={setCaptchaToken}
-                        inputClassName="min-w-32 flex-1 rounded border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-400 focus:outline-none"
                     />
 
                     {error && (
@@ -191,7 +164,7 @@ export const AuthView: React.FC = () => {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="w-full py-2.5 disabled:opacity-60"
+                        className="w-full disabled:opacity-60"
                     >
                         {isLoading
                             ? 'Please wait...'

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 
 import { Button } from '@components/Button';
+import { Input } from '@components/Input';
 
 import type { CaptchaFieldProps } from './types';
 
@@ -12,7 +13,7 @@ export const CaptchaField: React.FC<CaptchaFieldProps> = ({
     refreshKey = 0,
     onChange,
     onTokenChange,
-    inputClassName = 'w-36 rounded border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none',
+    inputClassName = '',
 }) => {
     const [imageDataUrl, setImageDataUrl] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -54,7 +55,7 @@ export const CaptchaField: React.FC<CaptchaFieldProps> = ({
             >
                 CAPTCHA <span className="text-rose-500">*</span>
             </label>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-4">
                 {imageDataUrl ? (
                     <img
                         src={imageDataUrl}
@@ -74,24 +75,27 @@ export const CaptchaField: React.FC<CaptchaFieldProps> = ({
                     disabled={isLoading}
                     title="Refresh CAPTCHA"
                     aria-label="Refresh CAPTCHA"
-                    className="cursor-pointer border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+                    className="cursor-pointer border border-slate-200 bg-white p-3 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
                 >
                     <RefreshCw
                         className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
                         strokeWidth={1.8}
                     />
                 </Button>
-                <input
-                    id={id}
-                    name="captcha"
-                    type="text"
-                    required
-                    autoComplete="off"
-                    value={value}
-                    onChange={(evt) => onChange(evt.target.value)}
-                    placeholder="Enter code"
-                    className={inputClassName}
-                />
+                <div className="w-36">
+                    <Input
+                        id={id}
+                        name="captcha"
+                        type="text"
+                        required
+                        label="CAPTCHA"
+                        autoComplete="off"
+                        value={value}
+                        onChange={(evt) => onChange(evt.target.value)}
+                        containerClassName="h-10.5"
+                        className={`${inputClassName}`.trim()}
+                    />
+                </div>
             </div>
             {error && <p className="text-xs text-rose-600">{error}</p>}
         </>

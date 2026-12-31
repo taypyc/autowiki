@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bold, Code, Italic, Link2, Unlink } from 'lucide-react';
 
 import { Button } from '@components/Button';
+import { Input } from '@components/Input';
 import { sanitizeCommentHtml } from '@utils/sanitizeHtml';
 import { isValidHttpUrl } from '@utils/validation';
 
@@ -592,29 +593,35 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
             {isLinkOpen && (
                 <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-sky-50/60 px-2.5 py-2 text-xs">
-                    <input
-                        id={id ? `${id}-link-url` : undefined}
-                        name="linkUrl"
-                        type="url"
-                        aria-label="Link URL"
-                        value={linkHref}
-                        onChange={(evt) => {
-                            setLinkHref(evt.target.value);
-                            setLinkError(null);
-                        }}
-                        placeholder="https://example.com"
-                        className="min-w-44 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
-                    />
-                    <input
-                        id={id ? `${id}-link-title` : undefined}
-                        name="linkTitle"
-                        type="text"
-                        aria-label="Link title"
-                        value={linkTitle}
-                        onChange={(evt) => setLinkTitle(evt.target.value)}
-                        placeholder="Title (optional)"
-                        className="min-w-32 flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
-                    />
+                    <div className="min-w-44 flex-1">
+                        <Input
+                            id={id ? `${id}-link-url` : undefined}
+                            name="linkUrl"
+                            type="url"
+                            aria-label="Link URL"
+                            value={linkHref}
+                            onChange={(evt) => {
+                                setLinkHref(evt.target.value);
+                                setLinkError(null);
+                            }}
+                            placeholder="https://example.com"
+                            containerClassName="h-8"
+                            className="rounded px-2 text-xs text-slate-800 placeholder:text-slate-400"
+                        />
+                    </div>
+                    <div className="min-w-32 flex-1">
+                        <Input
+                            id={id ? `${id}-link-title` : undefined}
+                            name="linkTitle"
+                            type="text"
+                            aria-label="Link title"
+                            value={linkTitle}
+                            onChange={(evt) => setLinkTitle(evt.target.value)}
+                            placeholder="Title (optional)"
+                            containerClassName="h-8"
+                            className="rounded px-2 text-xs text-slate-800 placeholder:text-slate-400"
+                        />
+                    </div>
                     <Button
                         variant="unstyled"
                         onClick={applyLink}

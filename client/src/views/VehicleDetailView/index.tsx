@@ -102,7 +102,7 @@ export const VehicleDetailView: React.FC = () => {
             <div className="mx-auto max-w-6xl px-4 py-10">
                 <Link
                     to="/"
-                    className="mb-4 inline-flex items-center gap-1.5 text-sm text-sky-700 hover:underline"
+                    className="mb-4 inline-flex items-center gap-1.5 text-sm text-sky-800 hover:underline"
                 >
                     <ArrowLeft className="h-4 w-4" />
                     Back to Directory
@@ -123,7 +123,7 @@ export const VehicleDetailView: React.FC = () => {
             <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-stone-500">
                 <Link
                     to="/"
-                    className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline"
+                    className="inline-flex items-center gap-1 font-medium text-sky-800 hover:underline"
                 >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     Directory
@@ -277,13 +277,13 @@ export const VehicleDetailView: React.FC = () => {
 
                     {(selectedVehicle.wikidataQid ||
                         selectedVehicle.wikipediaUrl) && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200 bg-stone-50 p-2.5 text-xs">
                             {selectedVehicle.wikidataQid && (
                                 <a
                                     href={`https://www.wikidata.org/wiki/${selectedVehicle.wikidataQid}`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 font-mono text-stone-600 hover:text-sky-700 hover:underline"
+                                    className="inline-flex items-center gap-1 font-mono text-stone-600 hover:text-sky-800 hover:underline"
                                 >
                                     Wikidata: {selectedVehicle.wikidataQid}
                                     <ExternalLink className="h-3 w-3" />
@@ -294,7 +294,7 @@ export const VehicleDetailView: React.FC = () => {
                                     href={selectedVehicle.wikipediaUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 font-medium text-sky-700 hover:underline"
+                                    className="inline-flex items-center gap-1 font-medium text-sky-800 hover:underline"
                                 >
                                     Wikipedia
                                     <ExternalLink className="h-3 w-3" />
